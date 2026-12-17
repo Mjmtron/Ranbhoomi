@@ -1,0 +1,14 @@
+{
+  "sens": 1.0,
+  "volume": 0.8,
+  "difficulty": "NORMAL",
+  "fullscreen": false,
+  "win_w": 1280,
+  "win_h": 720,
+  "fov": 75,
+  "invert_y": false,
+  "head_bob": true,
+  "stealth": false,
+  "quality": "medium",
+  "show_fps": false
+}

@@ -1,0 +1,5 @@
+{
+  "_comment": "Optional model overrides. Copy this file's structure; see render/model_loader.py. Entries whose file is missing are ignored.",
+  "weapons": {},
+  "items": {}
+}

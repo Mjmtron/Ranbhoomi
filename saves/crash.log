@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\meena\Desktop\ranbhoomi_phase1\ranbhoomi\main.py", line 12, in main
+    from app import RanbhoomiApp
+  File "C:\Users\meena\Desktop\ranbhoomi_phase1\ranbhoomi\app.py", line 10, in <module>
+    import pygame                                          # noqa: E402
+    ^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'pygame'
