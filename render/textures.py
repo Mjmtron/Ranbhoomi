@@ -41,6 +41,18 @@ def _radial(size, power, rgb=(255, 255, 255), peak=255):
     return rgbarr, a
 
 
+def _plaster_ceiling():
+    """Period ceiling: cream lime plaster with dark timber beams (no modern light panels)."""
+    rng = np.random.RandomState(7)
+    img = np.zeros((64, 64, 3), np.float32)
+    img[:] = (190, 180, 158)
+    img += rng.normal(0, 5, (64, 64, 1))
+    img[0:6, :] = (84, 58, 36) + rng.normal(0, 4, (6, 64, 1))      # beam
+    img[6:8, :] *= 0.8                                              # beam shadow
+    img[:, 62:64] *= 0.92
+    return img
+
+
 class TextureLibrary:
     """All textures used by the 3D renderer, keyed by name."""
 
@@ -52,6 +64,7 @@ class TextureLibrary:
         for i, name in enumerate(FLOOR_NAMES):
             self.tex["floor:" + name] = _make(FLOOR_STACK[i], None, "floor_" + name, smooth=False)
         self.tex["ceiling"] = _make(CEIL, None, "ceiling", smooth=False)
+        self.tex["ceiling_plain"] = _make(_plaster_ceiling(), None, "ceiling_plain", smooth=False)
         white = np.full((4, 4, 3), 255, np.uint8)
         self.white = _make(white, None, "white")
         rgb, a = _radial(64, 0.9)

@@ -1,5 +1,6 @@
 """Campaign definitions: five missions with distinct layouts, enemy placement and objectives."""
 import random
+import zlib
 
 from .level import BRICK, CONCRETE, DRYWALL, METAL, build_floor
 
@@ -124,16 +125,28 @@ MISSIONS = {
 
 class Level:
     def __init__(self, mid):
-        m = MISSIONS[mid]
-        self.id, self.title, self.sub, self.brief = mid, m["title"], m["sub"], m["brief"]
+        """`mid` is a built-in mission number or a full mission spec dict (used by the historical campaign)."""
+        if isinstance(mid, dict):
+            m = mid
+            self.id = m.get("id", "custom")
+            self.seed = zlib.crc32(str(self.id).encode("utf-8"))
+            self.world_seed = self.seed
+        else:
+            m = MISSIONS[mid]
+            self.id = mid
+            self.seed = mid * 101 + 7
+            self.world_seed = mid
+        self.title, self.sub, self.brief = m["title"], m.get("sub", ""), m.get("brief", [])
         self.cfg = m["cfg"]
-        rng = random.Random(mid * 101 + 7)
+        rng = random.Random(self.seed)
         self.floors = []
         for i, spec in enumerate(m["floors"]):
             spec = dict(spec)
             spec.setdefault("void", self.cfg.get("void", "void_night"))
             spec.setdefault("light_scale", self.cfg.get("light_scale", 1.0))
-            self.floors.append(build_floor(spec, rng))
+            fl = build_floor(spec, rng)
+            fl.theme = self.cfg.get("theme", "modern")
+            self.floors.append(fl)
         self.objectives = []
         for o in m["objectives"]:
             d = dict(o)

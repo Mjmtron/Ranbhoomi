@@ -8,7 +8,7 @@ from .missions import build
 from .player import Player
 from .settings import DIFFICULTY, ZS, focal, plane_from_fov
 from .util import clamp, count_walls, grid_los, wrap_angle
-from .weapons import EQUIP_ORDER, EQUIP_NAMES, WeaponState
+from .weapons import EQUIP_ORDER, EQUIP_NAMES, ORDER, WeaponState
 
 AVOID = ("no_hostage_loss", "no_civ_loss", "no_alarm", "par_time", "no_detect")
 
@@ -54,6 +54,10 @@ class World:
         self.diff_name = diff_name
         self.diff = DIFFICULTY[diff_name]
         self.level = build(mission)
+        lcfg = self.level.cfg
+        self.hlabel = lcfg.get("hostage_label", "hostage")
+        self.hverb = lcfg.get("hostage_verb", "Free")
+        self.script = sorted((float(t), str(txt)) for t, txt in lcfg.get("radio", []))
         self.floors = self.level.floors
         self.fi = 0
         self.f = self.floors[0]
@@ -88,7 +92,7 @@ class World:
         self.score = 0
         self.rating = "D"
         self.total_hostages = 0
-        rng = random.Random(mission)
+        rng = random.Random(self.level.world_seed)
         for fl in self.floors:
             fl.enemies, fl.civs, fl.items = [], [], []
             for sp in fl.spawns:
@@ -123,7 +127,17 @@ class World:
                                               done=False, failed=False, progress=""))
             self.radio("Command: Stealth op. Knife [X], strip uniforms [F] from the fallen. Stay quiet.")
         else:
-            self.radio("Command: Team, you are cleared to enter. Good hunting.")
+            pl = self.player
+            lo = self.level.cfg.get("loadout")
+            if lo:
+                pl.ws_list = [WeaponState(wid, self.diff["ammo"]) for wid in ORDER if wid in lo]
+                pl.cur = 0
+            eq = self.level.cfg.get("equip")
+            if eq is not None:
+                pl.equip = {k: int(eq.get(k, 0)) for k in EQUIP_ORDER}
+                pl.sel = next((k for k in EQUIP_ORDER if pl.equip[k] > 0), EQUIP_ORDER[0])
+            if not self.script:
+                self.radio("Command: Team, you are cleared to enter. Good hunting.")
 
     # ------------------------------------------------------------------ utility
     def _occlusion(self, x1, y1, x2, y2):
@@ -531,8 +545,8 @@ class World:
     def on_civ_killed(self, c):
         if c.hostage:
             self.stats["hostages_lost"] += 1
-            self.msg("HOSTAGE KILLED", (255, 80, 60), 5)
-            self.finish(False, "A hostage was killed.")
+            self.msg(self.hlabel.upper() + " KILLED", (255, 80, 60), 5)
+            self.finish(False, "A %s was killed." % self.hlabel)
         else:
             self.stats["civ_killed"] += 1
             self.msg("CIVILIAN CASUALTY", (255, 80, 60), 5)
@@ -786,7 +800,7 @@ class World:
                 self.msg("Intel collected", (120, 255, 150))
         else:
             need = 2.0 if kind == "hostage" else 5.0
-            self.prompt = "[hold F] " + ("Free hostage" if kind == "hostage" else "Download data")
+            self.prompt = "[hold F] " + ("%s %s" % (self.hverb, self.hlabel) if kind == "hostage" else "Download data")
             if self.hold_target is not obj:
                 self.hold_target = obj
                 self.hold_prog = 0.0
@@ -804,7 +818,7 @@ class World:
                         obj.free()
                         self.stats["hostages_saved"] += 1
                         self.audio.play("clear", 0.8)
-                        self.radio("Hostage secure. Keep moving.")
+                        self.radio("%s secure. Keep moving." % self.hlabel.capitalize())
                     else:
                         obj.used = True
                         self.hacked = True
@@ -1060,6 +1074,8 @@ class World:
         if self.state != "play":
             self.update_particles(dt)
             return
+        while self.script and self.time >= self.script[0][0]:
+            self.radio(self.script.pop(0)[1])
         self.time += dt
         self.sniper_prev = self.sniper_aiming
         self.sniper_aiming = set()

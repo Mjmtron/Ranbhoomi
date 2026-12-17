@@ -1,0 +1,1038 @@
+{
+ "id": "historical",
+ "title": "Historical Campaign",
+ "version": 1,
+ "notes": "Sample campaign for Phase 2. Every story text carries a verification status; see docs/HISTORICAL_CONTENT_POLICY.md.",
+ "eras": [
+  {
+   "id": "ww1",
+   "title": "WORLD WAR I",
+   "years": "1914-1918"
+  },
+  {
+   "id": "ww2",
+   "title": "WORLD WAR II",
+   "years": "1939-1945"
+  },
+  {
+   "id": "post_independence",
+   "title": "POST-INDEPENDENCE",
+   "years": "1947-present"
+  },
+  {
+   "id": "humanitarian",
+   "title": "HUMANITARIAN AND EVACUATION (OPTIONAL)",
+   "years": "non-combat"
+  }
+ ],
+ "missions": [
+  {
+   "id": "haifa_1918",
+   "era": "ww1",
+   "title": "HAIFA, 1918",
+   "location": "Haifa, Palestine",
+   "date": "23 September 1918",
+   "unlock_after": null,
+   "optional": false,
+   "non_combat": false,
+   "protagonist": {
+    "name": "Daffadar Ranjit Rao (fictional), Mysore Lancers",
+    "status": "fictionalised"
+   },
+   "history": [
+    {
+     "text": "On 23 September 1918 the Indian 15th (Imperial Service) Cavalry Brigade, part of the 5th Cavalry Division of the Desert Mounted Corps, was ordered to capture Haifa from Ottoman rearguard forces.",
+     "status": "verified"
+    },
+    {
+     "text": "The brigade's cavalry came from the Indian princely states of Jodhpur, Mysore and Hyderabad. The Hyderabad Lancers had been detached to escort prisoners, so the Sherwood Rangers Yeomanry fought in their place.",
+     "status": "verified"
+    },
+    {
+     "text": "The Mysore Lancers moved against the town from the east and north. Major Dalpat Singh, commanding the Jodhpur Lancers, was killed in the action and was awarded the Military Cross posthumously.",
+     "status": "verified"
+    },
+    {
+     "text": "The Indian Army still marks 23 September as Haifa Day.",
+     "status": "verified"
+    }
+   ],
+   "scenario": [
+    {
+     "text": "This is an invented small-unit scenario set during the capture of the town. It is not a recreation of the cavalry assault itself.",
+     "status": "fictionalised"
+    },
+    {
+     "text": "A fictional section of dismounted troopers must clear a stone customs house on the edge of Haifa of Ottoman rearguard riflemen and machine-gunners.",
+     "status": "fictionalised"
+    }
+   ],
+   "radio": [
+    [
+     2.0,
+     "Squadron: Dismount. The customs house is yours, Daffadar."
+    ],
+    [
+     14.0,
+     "Squadron: Watch the stairwell. Something is covering the far corridor."
+    ]
+   ],
+   "debrief": {
+    "success": [
+     {
+      "text": "Haifa and Acre were captured by the 15th (Imperial Service) Cavalry Brigade. The official account cited by Wikipedia records 8 Indians killed and 34 wounded.",
+      "status": "verified"
+     },
+     {
+      "text": "The customs house is cleared and the section rejoins the squadron. (Invented epilogue.)",
+      "status": "fictionalised"
+     }
+    ],
+    "fail": [
+     {
+      "text": "The section is withdrawn and the building is taken by other troops. (Invented outcome.)",
+      "status": "fictionalised"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "title": "Battle of Haifa (1918) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Haifa_(1918)"
+    },
+    {
+     "title": "Dalpat Singh (soldier) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Dalpat_Singh_(soldier)"
+    },
+    {
+     "title": "Keeping alive the last great cavalry charge - Business Standard",
+     "url": "https://www.business-standard.com/article/international/keeping-alive-the-last-great-cavalry-charge-113092200636_1.html"
+    },
+    {
+     "title": "Indian Embassy commemorates Battle of Haifa heroes - The Tribune",
+     "url": "https://www.tribuneindia.com/news/world/israel-indian-embassy-commemorates-battle-of-haifa-heroes/"
+    }
+   ],
+   "weapon_note": "Placeholder weapons until the Phase 3 catalogue: pistol (revolver/pistol), shotgun, bolt-action rifle (sniper model). No flashbangs or breaching charges in 1918.",
+   "cfg": {
+    "reinforce": false,
+    "void": "void_day",
+    "light_scale": 0.8,
+    "theme": "period",
+    "loadout": [
+     "PISTOL",
+     "SHOTGUN",
+     "SNIPER"
+    ],
+    "equip": {
+     "flash": 0,
+     "smoke": 0,
+     "frag": 2,
+     "breach": 0
+    },
+    "enemy_style": {
+     "uni": [
+      116,
+      100,
+      72
+     ],
+     "pants": [
+      92,
+      82,
+      62
+     ],
+     "helmet": [
+      98,
+      86,
+      62
+     ],
+     "hat": "cap"
+    }
+   },
+   "level": {
+    "floors": [
+     {
+      "name": "CUSTOMS HOUSE",
+      "dt": 7,
+      "db": 7,
+      "ch": 3,
+      "outer": "BRICK",
+      "top": [
+       [
+        7,
+        "storage",
+        "Ra"
+       ],
+       [
+        8,
+        "office",
+        "Ri"
+       ],
+       [
+        7,
+        "hall",
+        "Rm"
+       ]
+      ],
+      "bottom": [
+       [
+        7,
+        "storage",
+        "Ha"
+       ],
+       [
+        9,
+        "hall",
+        "RRv"
+       ],
+       [
+        7,
+        "office",
+        "R"
+       ]
+      ],
+      "corridor": "rr",
+      "links_top": [],
+      "links_bottom": []
+     }
+    ],
+    "objectives": [
+     {
+      "kind": "kill_all",
+      "text": "Clear the customs house",
+      "primary": true
+     },
+     {
+      "kind": "clear_rooms",
+      "frac": 0.7,
+      "text": "Clear 70% of rooms",
+      "primary": false
+     },
+     {
+      "kind": "par_time",
+      "t": 480,
+      "text": "Finish within 8 minutes",
+      "primary": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "kohima_1944",
+   "era": "ww2",
+   "title": "KOHIMA, 1944",
+   "location": "Kohima, Nagaland (then Assam), India",
+   "date": "April 1944",
+   "unlock_after": "haifa_1918",
+   "optional": false,
+   "non_combat": false,
+   "protagonist": {
+    "name": "Havildar Gurmeet Singh (fictional), 161st Indian Infantry Brigade",
+    "status": "fictionalised"
+   },
+   "history": [
+    {
+     "text": "The Battle of Kohima was fought from 4 April to 22 June 1944 in three stages around Kohima, now the capital of Nagaland, during the Japanese offensive towards India.",
+     "status": "verified"
+    },
+    {
+     "text": "The first defenders were the 1st Assam Regiment, detachments of the Assam Rifles and a scratch force of support troops. The 4th Battalion, Queen's Own Royal West Kent Regiment, from the 161st Indian Infantry Brigade, arrived in time to hold the ridge.",
+     "status": "verified"
+    },
+    {
+     "text": "The rest of the 161st Indian Brigade, including the 1/1st Punjab Regiment and 4/7th Rajput Regiment, held positions at Jotsoma, two miles west, and sent forces forward to reinforce the ridge.",
+     "status": "verified"
+    },
+    {
+     "text": "The siege was lifted on 18 April 1944 when the British 2nd Division and the 161st Indian Brigade pushed into the area north-west of Garrison Hill.",
+     "status": "verified"
+    },
+    {
+     "text": "Sources give different strengths for the garrison (about 1,500 combatants, or 2,500 including non-combatants) and for the Japanese force (roughly 13,500 to 20,000).",
+     "status": "disputed",
+     "note": "Figures depend on who is counted and on the source: National Army Museum 2,500 garrison; Kohima Museum 1,500 combatants; gov.uk 13,500 Japanese; Kohima Museum and Wikipedia 15,000-20,000."
+    }
+   ],
+   "scenario": [
+    {
+     "text": "This is an invented small-unit scenario after the siege was lifted. It is not an account of a named engagement.",
+     "status": "fictionalised"
+    },
+    {
+     "text": "A fictional platoon attached to the 161st Indian Brigade must clear Japanese troops from a damaged hill bungalow near the ridge at night, with a sniper watching the approaches.",
+     "status": "fictionalised"
+    }
+   ],
+   "radio": [
+    [
+     2.0,
+     "Company: Platoon, the bungalow is your objective. Keep the noise down."
+    ],
+    [
+     16.0,
+     "Company: Expect a sniper on the upper floor. Do not silhouette yourselves."
+    ]
+   ],
+   "debrief": {
+    "success": [
+     {
+      "text": "Kohima was relieved on 18 April 1944, but the wider battle continued until 22 June 1944, when forces from Kohima and Imphal met at Milestone 109.",
+      "status": "verified"
+     },
+     {
+      "text": "The bungalow is cleared and the platoon holds it until dawn. (Invented epilogue.)",
+      "status": "fictionalised"
+     }
+    ],
+    "fail": [
+     {
+      "text": "The platoon falls back to the ridge line and the bungalow is retaken later. (Invented outcome.)",
+      "status": "fictionalised"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "title": "The Battle of Imphal and Kohima - National Army Museum",
+     "url": "https://www.nam.ac.uk/explore/battle-imphal"
+    },
+    {
+     "title": "Kohima (UK Government WW2 booklet, PDF)",
+     "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/30002/ww2_kohima.pdf"
+    },
+    {
+     "title": "Veterans remember Kohima - gov.uk",
+     "url": "https://www.gov.uk/government/news/veterans-remember-world-war-two-kohima-battle"
+    },
+    {
+     "title": "Battle of the Tennis Court - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_the_Tennis_Court"
+    },
+    {
+     "title": "The Battle of Kohima - Kohima Museum",
+     "url": "https://www.kohimamuseum.co.uk/the-battle-of-kohima"
+    }
+   ],
+   "weapon_note": "Placeholder weapons until the Phase 3 catalogue: submachine gun, pistol, shotgun and bolt-action rifle (sniper model) stand in for period weapons.",
+   "cfg": {
+    "reinforce": true,
+    "void": "void_night",
+    "light_scale": 0.7,
+    "theme": "period",
+    "loadout": [
+     "MP5",
+     "SHOTGUN",
+     "PISTOL",
+     "SNIPER"
+    ],
+    "equip": {
+     "flash": 0,
+     "smoke": 1,
+     "frag": 3,
+     "breach": 0
+    },
+    "enemy_style": {
+     "uni": [
+      112,
+      104,
+      64
+     ],
+     "pants": [
+      96,
+      90,
+      58
+     ],
+     "helmet": [
+      96,
+      90,
+      58
+     ],
+     "hat": "cap"
+    }
+   },
+   "level": {
+    "floors": [
+     {
+      "name": "HILL BUNGALOW",
+      "dt": 7,
+      "db": 7,
+      "ch": 3,
+      "outer": "BRICK",
+      "top": [
+       [
+        8,
+        "lobby",
+        "RRa"
+       ],
+       [
+        7,
+        "bedroom",
+        "Rv"
+       ],
+       [
+        7,
+        "kitchen",
+        "Gm"
+       ],
+       [
+        6,
+        "stairs_up",
+        ""
+       ]
+      ],
+      "bottom": [
+       [
+        7,
+        "storage",
+        "Ha"
+       ],
+       [
+        9,
+        "hall",
+        "RRi"
+       ],
+       [
+        7,
+        "bedroom",
+        "R"
+       ]
+      ],
+      "corridor": "rrG",
+      "links_top": [],
+      "links_bottom": []
+     },
+     {
+      "name": "UPPER FLOOR",
+      "dt": 7,
+      "db": 7,
+      "ch": 3,
+      "outer": "BRICK",
+      "top": [
+       [
+        7,
+        "bedroom",
+        "GR"
+       ],
+       [
+        7,
+        "office",
+        "Hm"
+       ],
+       [
+        6,
+        "stairs_down",
+        ""
+       ]
+      ],
+      "bottom": [
+       [
+        8,
+        "bedroom",
+        "RRS"
+       ],
+       [
+        8,
+        "office",
+        "Ra"
+       ]
+      ],
+      "corridor": "rr",
+      "links_top": [
+       0
+      ]
+     }
+    ],
+    "objectives": [
+     {
+      "kind": "kill_all",
+      "text": "Clear the bungalow",
+      "primary": true
+     },
+     {
+      "kind": "intel",
+      "n": 1,
+      "text": "Recover the officer's papers",
+      "primary": false
+     },
+     {
+      "kind": "clear_rooms",
+      "frac": 0.7,
+      "text": "Clear 70% of rooms",
+      "primary": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "longewala_1971",
+   "era": "post_independence",
+   "title": "LONGEWALA, 1971",
+   "location": "Longewala, Rajasthan",
+   "date": "4-7 December 1971",
+   "unlock_after": "kohima_1944",
+   "optional": false,
+   "non_combat": false,
+   "protagonist": {
+    "name": "Naik Harbans Lal (fictional), infantry patrol",
+    "status": "fictionalised"
+   },
+   "history": [
+    {
+     "text": "The Battle of Longewala was fought on 4-7 December 1971 at a border post in the Thar Desert of Rajasthan during the Indo-Pakistani War of 1971.",
+     "status": "verified"
+    },
+    {
+     "text": "Longewala had been a Border Security Force post. It was held by A Company, 23rd Battalion, Punjab Regiment, under Major Kuldip Singh Chandpuri, while the rest of the battalion was at Sadhewala. Chandpuri was awarded the Maha Vir Chakra.",
+     "status": "verified"
+    },
+    {
+     "text": "After first light on 5 December, Indian Air Force Hawker Hunter and HF-24 Marut aircraft attacked the Pakistani armoured column.",
+     "status": "verified"
+    },
+    {
+     "text": "Force numbers and tank losses differ by source: about 120-124 defenders against 2,000-3,000 attackers, 30 to about 55 tanks reported, and 22 to 36 tanks destroyed or abandoned in various accounts.",
+     "status": "disputed",
+     "note": "Ranges taken from Wikipedia (30-40 tanks, 36 destroyed or abandoned), The Quint (22 tanks by the Hunters), The Week (124 defenders) and an encyclopedia mirror (43 T-59 and 12 Sherman)."
+    },
+    {
+     "text": "The battle became widely known through a popular Hindi film, but historians describe the real engagement as less dramatic than the film.",
+     "status": "disputed",
+     "note": "The Week's account calls the film a highly romanticised rendition of the battle."
+    }
+   ],
+   "scenario": [
+    {
+     "text": "The real battle was a defensive stand against armour and air attack, which this game cannot represent. The mission is an invented infantry scenario in the same sector.",
+     "status": "fictionalised"
+    },
+    {
+     "text": "A fictional patrol must clear Pakistani infantry out of a captured outpost compound before first light and recover their orders.",
+     "status": "fictionalised"
+    }
+   ],
+   "radio": [
+    [
+     2.0,
+     "Patrol leader: Outpost compound ahead. Clear it room by room."
+    ],
+    [
+     15.0,
+     "Patrol leader: Their orders will be in the office. Find them."
+    ]
+   ],
+   "debrief": {
+    "success": [
+     {
+      "text": "The Pakistani attack at Longewala was halted and the armoured column withdrew; the battle is regarded as an Indian victory.",
+      "status": "verified"
+     },
+     {
+      "text": "The compound is cleared and the orders recovered. (Invented epilogue.)",
+      "status": "fictionalised"
+     }
+    ],
+    "fail": [
+     {
+      "text": "The patrol is pinned down and pulled back to the main position. (Invented outcome.)",
+      "status": "fictionalised"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "title": "Battle of Longewala - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Longewala"
+    },
+    {
+     "title": "Kuldip Singh Chandpuri - Wikipedia",
+     "url": "https://www.wikipedia.org/wiki/Kuldip_Singh_Chandpuri"
+    },
+    {
+     "title": "Maj Chandpuri, the Longewala Maha Vir - The Tribune",
+     "url": "https://www.tribuneindia.com/news/features/maj-chandpuri-the-longewala-maha-vir-309946"
+    },
+    {
+     "title": "Battle of Longewala - USI Journal (PDF)",
+     "url": "https://usiofindia.org/pdf/oct-dec%202008-37-40.pdf"
+    },
+    {
+     "title": "The story of Indian warfare: Longewala - The Week",
+     "url": "https://www.theweek.in/news/defence/2026/12/07/the-story-of-indian-warfare-dec-4-7-1971-battle-of-longewala-battle-of-battle-of-longewala.html"
+    }
+   ],
+   "weapon_note": "Placeholder weapons until the Phase 3 catalogue: the AK model stands in for a 7.62 mm battle rifle and the MP5 for a submachine gun.",
+   "cfg": {
+    "reinforce": false,
+    "void": "void_day",
+    "light_scale": 1.0,
+    "theme": "period",
+    "loadout": [
+     "AK",
+     "MP5",
+     "PISTOL"
+    ],
+    "equip": {
+     "flash": 0,
+     "smoke": 2,
+     "frag": 2,
+     "breach": 1
+    },
+    "enemy_style": {
+     "uni": [
+      102,
+      104,
+      76
+     ],
+     "pants": [
+      90,
+      92,
+      68
+     ],
+     "helmet": [
+      88,
+      92,
+      64
+     ],
+     "hat": "helmet"
+    }
+   },
+   "level": {
+    "floors": [
+     {
+      "name": "OUTPOST COMPOUND",
+      "dt": 7,
+      "db": 7,
+      "ch": 3,
+      "outer": "CONCRETE",
+      "top": [
+       [
+        7,
+        "barracks",
+        "Ra"
+       ],
+       [
+        8,
+        "office",
+        "Ri"
+       ],
+       [
+        8,
+        "warehouse",
+        "Rm"
+       ]
+      ],
+      "bottom": [
+       [
+        7,
+        "storage",
+        "Ha"
+       ],
+       [
+        9,
+        "barracks",
+        "RRv"
+       ],
+       [
+        7,
+        "office",
+        "RG"
+       ]
+      ],
+      "corridor": "rrG",
+      "links_top": [],
+      "links_bottom": []
+     }
+    ],
+    "objectives": [
+     {
+      "kind": "kill_all",
+      "text": "Clear the compound",
+      "primary": true
+     },
+     {
+      "kind": "intel",
+      "n": 1,
+      "text": "Recover the enemy orders",
+      "primary": false
+     },
+     {
+      "kind": "par_time",
+      "t": 540,
+      "text": "Finish within 9 minutes",
+      "primary": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "cactus_1988",
+   "era": "post_independence",
+   "title": "OPERATION CACTUS, 1988",
+   "location": "Malé, Maldives",
+   "date": "3-4 November 1988",
+   "unlock_after": "longewala_1971",
+   "optional": false,
+   "non_combat": false,
+   "protagonist": {
+    "name": "Havildar Anil Thapa (fictional), paratrooper section",
+    "status": "fictionalised"
+   },
+   "history": [
+    {
+     "text": "On 3 November 1988 mercenaries attempted a coup against President Maumoon Abdul Gayoom of the Maldives. Gayoom appealed for help and India launched Operation Cactus.",
+     "status": "verified"
+    },
+    {
+     "text": "Indian Air Force Il-76 aircraft airlifted elements of the 50th Independent Parachute Brigade, including the 6th Battalion, the Parachute Regiment, from Agra to Hulhule airport near Malé.",
+     "status": "verified"
+    },
+    {
+     "text": "The paratroopers secured the airfield, crossed to Malé in commandeered boats and rescued President Gayoom. The operation involved the Army, Air Force and Navy.",
+     "status": "verified"
+    },
+    {
+     "text": "Accounts differ on how quickly the troops arrived (about nine or about sixteen hours after the appeal), on the distance flown (roughly 2,000 to 3,700 km) and on the number of mercenaries (roughly 100 to 300).",
+     "status": "disputed",
+     "note": "Sources: Wikipedia (100-200 mercenaries, nine hours, 3,707 km), Zee News (200-300 mercenaries), GKToday (sixteen hours, 2,000+ km), The Better India (sixteen hours or nine by some accounts)."
+    }
+   ],
+   "scenario": [
+    {
+     "text": "This is an invented small-unit scenario set during the operation. It is not an account of a specific action.",
+     "status": "fictionalised"
+    },
+    {
+     "text": "A fictional paratrooper section must clear a harbour-side government building in Malé and bring the civilians trapped inside to safety.",
+     "status": "fictionalised"
+    }
+   ],
+   "radio": [
+    [
+     2.0,
+     "Section leader: Civilians are held inside. Identify before you shoot."
+    ],
+    [
+     13.0,
+     "Section leader: Free them where you find them, then get them out."
+    ]
+   ],
+   "debrief": {
+    "success": [
+     {
+      "text": "The coup attempt was defeated and President Gayoom was rescued. The Maldives marks the day the paratroopers arrived with a national holiday.",
+      "status": "verified"
+     },
+     {
+      "text": "The building is secured and the civilians are safe. (Invented epilogue.)",
+      "status": "fictionalised"
+     }
+    ],
+    "fail": [
+     {
+      "text": "The section is relieved by a second wave. (Invented outcome.)",
+      "status": "fictionalised"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "title": "1988 Maldives coup attempt - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/1988_Maldives_coup_attempt"
+    },
+    {
+     "title": "50th Parachute Brigade (India) - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/50th_Parachute_Brigade_(India)"
+    },
+    {
+     "title": "Operation Cactus - GKToday",
+     "url": "https://gktoday.in/operation-cactus"
+    },
+    {
+     "title": "The story of Indian warfare: Operation Cactus - The Week",
+     "url": "https://www.theweek.in/news/defence/2026/11/02/the-story-of-indian-warfare-nov-3-1988-into-operations-with-a-tourist-map-operation-cactus-in-the-maldives.html"
+    }
+   ],
+   "weapon_note": "Placeholder weapons until the Phase 3 catalogue: AK model (battle rifle), MP5 (submachine gun), pistol.",
+   "cfg": {
+    "reinforce": false,
+    "void": "void_night",
+    "light_scale": 0.9,
+    "theme": "modern",
+    "loadout": [
+     "AK",
+     "MP5",
+     "PISTOL"
+    ],
+    "equip": {
+     "flash": 2,
+     "smoke": 2,
+     "frag": 1,
+     "breach": 1
+    },
+    "hostage_label": "civilian",
+    "hostage_verb": "Free",
+    "enemy_style": {
+     "uni": [
+      58,
+      62,
+      74
+     ],
+     "pants": [
+      48,
+      46,
+      42
+     ],
+     "helmet": [
+      40,
+      40,
+      44
+     ],
+     "hat": "cap"
+    }
+   },
+   "level": {
+    "floors": [
+     {
+      "name": "HARBOUR OFFICES",
+      "dt": 7,
+      "db": 7,
+      "ch": 3,
+      "outer": "CONCRETE",
+      "top": [
+       [
+        7,
+        "office",
+        "Rhm"
+       ],
+       [
+        7,
+        "office",
+        "Gc"
+       ],
+       [
+        8,
+        "hall",
+        "rrh"
+       ]
+      ],
+      "bottom": [
+       [
+        7,
+        "storage",
+        "m"
+       ],
+       [
+        9,
+        "lobby",
+        "GRR"
+       ],
+       [
+        7,
+        "office",
+        "Rh"
+       ]
+      ],
+      "corridor": "rG",
+      "links_top": [
+       0,
+       1
+      ],
+      "links_bottom": []
+     }
+    ],
+    "objectives": [
+     {
+      "kind": "rescue",
+      "text": "Bring all trapped civilians to safety",
+      "primary": true
+     },
+     {
+      "kind": "no_hostage_loss",
+      "text": "No civilians lost",
+      "primary": true
+     },
+     {
+      "kind": "clear_rooms",
+      "frac": 0.6,
+      "text": "Clear 60% of rooms",
+      "primary": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "raahat_2015",
+   "era": "humanitarian",
+   "title": "OPERATION RAAHAT, 2015",
+   "location": "Yemen and Djibouti",
+   "date": "March-April 2015",
+   "unlock_after": null,
+   "optional": true,
+   "non_combat": true,
+   "protagonist": {
+    "name": "Lieutenant Meera Iyer (fictional), evacuation team",
+    "status": "fictionalised"
+   },
+   "history": [
+    {
+     "text": "Operation Raahat evacuated Indian citizens and foreign nationals from Yemen during the 2015 conflict. At Aden, INS Sumitra took evacuees aboard on the night of 31 March to 1 April, amid bombardment and gunfire.",
+     "status": "verified"
+    },
+    {
+     "text": "Air India and the Indian Air Force flew evacuees out from Sanaa via Djibouti, with air evacuation starting on 3 April 2015.",
+     "status": "verified"
+    },
+    {
+     "text": "Reported totals differ: 5,600 people (4,640 Indians) in April 2015 press reports, 6,688 in a statement to Parliament that month, and 6,710 (4,748 Indians and 1,962 foreign nationals) in a 2016 Rajya Sabha reply. The end dates also vary between sources.",
+     "status": "disputed",
+     "note": "Sources: Wikipedia and OneIndia (5,600), Deccan Herald reporting the External Affairs Minister's statement (6,688), Rajya Sabha question 240 of 11 Aug 2016 (6,710)."
+    }
+   ],
+   "scenario": [
+    {
+     "text": "No combat takes place in this mission. It is an invented scenario about guiding evacuees through a transit building to the extraction point.",
+     "status": "fictionalised"
+    },
+    {
+     "text": "A fictional evacuation team must find the stranded evacuees, help each one, and bring all of them out safely. No enemies appear.",
+     "status": "fictionalised"
+    }
+   ],
+   "radio": [
+    [
+     2.0,
+     "Team lead: Evacuees are scattered through the building. Find each one and help them."
+    ],
+    [
+     14.0,
+     "Team lead: Stay calm and move them out one at a time."
+    ]
+   ],
+   "debrief": {
+    "success": [
+     {
+      "text": "Operation Raahat is recorded as one of India's largest evacuations from a conflict zone; official totals vary by source (see the disputed note).",
+      "status": "disputed",
+      "note": "Totals are given as 5,600, 6,688 and 6,710 depending on the source and date."
+     },
+     {
+      "text": "Every evacuee in the building is safe. (Invented epilogue.)",
+      "status": "fictionalised"
+     }
+    ],
+    "fail": [
+     {
+      "text": "The team regroups and tries again. (Invented outcome.)",
+      "status": "fictionalised"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "title": "Operation Raahat - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Operation_Raahat"
+    },
+    {
+     "title": "Operation Evacuation - Operation Rahat - Indian Navy",
+     "url": "https://www.indiannavy.nic.in/node/1384"
+    },
+    {
+     "title": "Rajya Sabha reply, question 240, 11 Aug 2016 (PDF)",
+     "url": "https://rsdebate.nic.in/bitstream/123456789/663908/2/PQ_240_11082016_U2799_p67_p69.pdf"
+    },
+    {
+     "title": "India evacuates 5,600 from Yemen - OneIndia",
+     "url": "https://www.oneindia.com/india/india-evacuates-5600-from-yemen-200-indians-unwilling-leave-1712879.html"
+    },
+    {
+     "title": "Yemen: India evacuation statement - Deccan Herald",
+     "url": "https://www.deccanherald.com/amp/story/india%2Findian-embassy-yemen-shifted-djibouti-2123761"
+    }
+   ],
+   "weapon_note": "Non-combat mission: you carry only a sidearm for self-defence. Evacuees are shown with the existing hostage models.",
+   "cfg": {
+    "reinforce": false,
+    "void": "void_day",
+    "light_scale": 1.0,
+    "theme": "modern",
+    "loadout": [
+     "PISTOL"
+    ],
+    "equip": {
+     "flash": 0,
+     "smoke": 0,
+     "frag": 0,
+     "breach": 0
+    },
+    "hostage_label": "evacuee",
+    "hostage_verb": "Help"
+   },
+   "level": {
+    "floors": [
+     {
+      "name": "TRANSIT TERMINAL",
+      "dt": 7,
+      "db": 7,
+      "ch": 3,
+      "outer": "CONCRETE",
+      "top": [
+       [
+        7,
+        "lobby",
+        "hm"
+       ],
+       [
+        8,
+        "hall",
+        "hh"
+       ],
+       [
+        7,
+        "office",
+        "hm"
+       ]
+      ],
+      "bottom": [
+       [
+        7,
+        "storage",
+        "h"
+       ],
+       [
+        9,
+        "hall",
+        "ch"
+       ],
+       [
+        7,
+        "office",
+        "hm"
+       ]
+      ],
+      "corridor": "",
+      "links_top": [],
+      "links_bottom": []
+     }
+    ],
+    "objectives": [
+     {
+      "kind": "rescue",
+      "text": "Help every evacuee reach safety",
+      "primary": true
+     },
+     {
+      "kind": "no_hostage_loss",
+      "text": "No evacuees lost",
+      "primary": true
+     },
+     {
+      "kind": "par_time",
+      "t": 480,
+      "text": "Finish within 8 minutes",
+      "primary": false
+     }
+    ]
+   }
+  }
+ ]
+}

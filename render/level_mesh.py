@@ -20,6 +20,7 @@ class FloorGeometry:
     def __init__(self, f, lib):
         self.f, self.lib = f, lib
         self.root = NodePath("floor_" + f.name)
+        self.ceil_key = "ceiling_plain" if getattr(f, "theme", "modern") == "period" else "ceiling"
         self.doors = []                 # list of dict(door, pivot, axis)
         self.meshes = {}
         self._build()
@@ -99,7 +100,7 @@ class FloorGeometry:
              _shade(self._corner_light(x + 1, y + 1)), _shade(self._corner_light(x, y + 1))]
         fm.quad([(x, -y, 0), (x + 1, -y, 0), (x + 1, -(y + 1), 0), (x, -(y + 1), 0)], c)
         if not f.outdoor[y][x]:
-            cm = self._mesh("ceiling")
+            cm = self._mesh(self.ceil_key)
             cc = [_shade(l, 0.78) for l in (self._corner_light(x, y), self._corner_light(x + 1, y),
                                             self._corner_light(x + 1, y + 1), self._corner_light(x, y + 1))]
             cm.quad([(x, -y, WALL_M), (x + 1, -y, WALL_M), (x + 1, -(y + 1), WALL_M), (x, -(y + 1), WALL_M)], cc)
@@ -115,7 +116,7 @@ class FloorGeometry:
         self._mesh("floor:" + name).quad([(x, -y, 0), (x + 1, -y, 0), (x + 1, -(y + 1), 0), (x, -(y + 1), 0)],
                                           [_shade(L)] * 4)
         if not self.f.outdoor[y][x]:
-            self._mesh("ceiling").quad([(x, -y, WALL_M), (x + 1, -y, WALL_M), (x + 1, -(y + 1), WALL_M),
+            self._mesh(self.ceil_key).quad([(x, -y, WALL_M), (x + 1, -y, WALL_M), (x + 1, -(y + 1), WALL_M),
                                         (x, -(y + 1), WALL_M)], [_shade(L, 0.78)] * 4)
 
     def _wall_block(self, x, y, t):

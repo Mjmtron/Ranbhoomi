@@ -14,9 +14,9 @@ def _lerp(a, b, t):
 class Humanoid:
     HIP_Z = 0.9
 
-    def __init__(self, kind, lib, parent):
+    def __init__(self, kind, lib, parent, style=None):
         self.kind = kind
-        mesh = build_humanoid_meshes(kind)
+        mesh = build_humanoid_meshes(kind, style)
         self.soldier = mesh["soldier"]
         self.root = parent.attachNewNode("actor_" + kind)
         # blob shadow stays on the ground and does not rotate with the body

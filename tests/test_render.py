@@ -64,6 +64,30 @@ class RenderTests(unittest.TestCase):
     def test_model_override_missing_file_falls_back(self):
         self.assertIsNone(self.r.overrides.weapon("M4"))
 
+    def test_model_override_loads_a_real_gltf_file(self):
+        """Write a minimal glTF triangle, point the manifest at it and check it loads as geometry."""
+        import base64
+        import json
+        import struct
+        import tempfile
+        from render.model_loader import ModelOverrides
+        buf = struct.pack("<9f", 0, 0, 0, 1, 0, 0, 0, 1, 0)
+        gltf = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
+                "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+                "buffers": [{"uri": "data:application/octet-stream;base64," + base64.b64encode(buf).decode(),
+                             "byteLength": len(buf)}],
+                "bufferViews": [{"buffer": 0, "byteLength": len(buf)}],
+                "accessors": [{"bufferView": 0, "componentType": 5126, "count": 3, "type": "VEC3",
+                               "min": [0, 0, 0], "max": [1, 1, 0]}]}
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "tri.gltf"), "w") as fh:
+            json.dump(gltf, fh)
+        with open(os.path.join(d, "manifest.json"), "w") as fh:
+            json.dump({"weapons": {"M4": {"file": "tri.gltf", "scale": 2.0}}}, fh)
+        node = ModelOverrides(self.base, d).weapon("M4")
+        self.assertIsNotNone(node)
+        self.assertGreater(node.findAllMatches("**/+GeomNode").getNumPaths(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

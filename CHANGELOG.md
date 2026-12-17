@@ -1,5 +1,23 @@
 # Changelog
 
+## Phase 2 (historical campaign framework)
+### Added
+- Campaign data format with strict validation (`sim/campaign.py`): VERIFIED / FICTIONALISED / DISPUTED paragraph
+  labels, mandatory sources for verified or disputed claims, fictional protagonists only, disputed notes required.
+- Historical Campaign menus (eras, missions with lock/rating state), briefing pages, sources and notes page,
+  debrief, cinematic title card, scripted radio lines, per-era weapon loadouts and equipment, period ceilings,
+  faction uniform colours, custom hostage wording for evacuation missions, history progress saved separately.
+- Sample campaign `data/campaigns/historical.json`: Haifa 1918, Kohima 1944, Longewala 1971, Operation Cactus 1988,
+  Operation Raahat 2015 (optional, non-combat). Facts checked against listed sources.
+- Docs: `docs/CAMPAIGN_FORMAT.md`, `docs/HISTORICAL_CONTENT_POLICY.md`. Tests: `tests/test_campaign.py`, `tests/test_app.py`.
+### Fixed
+- First-person weapon was drawn over the HUD text; the viewmodel region now sorts below the 2D overlay.
+- Dropped inputs when holding several keys and mouse buttons (for example sprint + move + aim + fire): held keys are now
+  polled every frame instead of tracked from press/release events. Hardware keyboard ghosting (some keyboards cannot
+  report certain key combinations at all) cannot be fixed in software.
+- Model override loader failed with current `panda3d-gltf` (no `patch_loader`); now uses the auto-registered plugin and is
+  covered by a test that loads a real glTF file.
+
 ## Phase 1 (first build)
 ### Added
 - New project `ranbhoomi/` on Panda3D; simulation separated from rendering (`sim/` has no graphics imports).

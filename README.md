@@ -1,8 +1,8 @@
 # RANBHOOMI - The Indian War Chronicles
 
-**Current build: Phase 1 - polished single-player 3D tactical room clearing.**
+**Current build: Phase 2 - historical campaign framework on top of the Phase 1 3D tactical room-clearing game.**
 A Python / Panda3D first-person tactical shooter. Everything in this build is playable; later phases
-(campaign framework, weapon catalogue, squad AI, multiplayer, vehicles, Battle Royale) are *not* implemented yet
+(weapon catalogue, squad AI, multiplayer, vehicles, Battle Royale) are *not* implemented yet
 and are not shown in the menus. See `DEVELOPMENT_ROADMAP.md`.
 
 ## Install (Windows 10 / 11)
@@ -12,6 +12,19 @@ and are not shown in the menus. See `DEVELOPMENT_ROADMAP.md`.
 
 Manual: `python -m venv .venv`, activate it, `pip install -r requirements.txt`, `python main.py`.
 Linux/macOS work the same way (`python3 main.py`).
+
+## What is new in Phase 2: Historical Campaign
+Main menu -> HISTORICAL CAMPAIGN -> era -> mission. Five sample missions (not the full list from the design brief):
+Haifa 1918 (WWI), Kohima 1944 (WWII), Longewala 1971 and Operation Cactus 1988 (post-independence) and an optional
+non-combat humanitarian mission, Operation Raahat 2015. Each mission has:
+* a briefing with the **historical record** and **your mission**, every paragraph tagged
+  VERIFIED / FICTIONALISED / DISPUTED, plus a SOURCES AND NOTES page (titles and URLs, and why figures are disputed);
+* a fictional protagonist, an invented small-unit scenario inside the real event, a title-card introduction,
+  radio lines, a debrief, era-appropriate loadouts (for example no flashbangs in 1918), period ceilings and
+  faction uniform colours;
+* progression (missions unlock in order, best ratings saved in `saves/progress.json`).
+New campaigns/missions are plain JSON: see `docs/CAMPAIGN_FORMAT.md`. Rules for historical text:
+`docs/HISTORICAL_CONTENT_POLICY.md`.
 
 ## What is in Phase 1
 * Full 3D rendering (Panda3D, custom GLSL shader): textured rooms, baked per-room lighting, flashlight cone,
@@ -53,4 +66,9 @@ need an OpenGL context, on headless Linux use `xvfb-run`). See `docs/TESTING.md`
 * Soldier models are procedural blocks with simple pose animation, not skeletal characters.
 * Audio is procedural synthesis (it runs through pygame.mixer); it was only tested with a dummy audio device here.
 * Mouse capture uses Panda3D "confined" mode with re-centering; if look feels off on your system, tell me.
-* Historical content, multiplayer, vehicles, Battle Royale: not started (by design, per phase plan).
+* Only 5 sample historical missions exist. They are fictional room-clearing scenarios set inside real events; the
+  large-scale battles (armour, aircraft, mountain warfare) cannot be played until later phases. Recent and politically
+  sensitive operations are deliberately not written yet (see the content policy).
+* Weapons and uniforms in historical missions are stand-ins (same six modern-style models, restricted per era).
+* No animated cutscenes: introductions are a title card plus radio lines and briefings.
+* Multiplayer, vehicles, Battle Royale: not started (by design, per phase plan).

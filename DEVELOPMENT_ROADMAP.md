@@ -5,7 +5,7 @@ Status legend: DONE = implemented and exercised by tests or a playthrough in the
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Polished single-player 3D room clearing | **DONE** (see README for limitations) |
-| 2 | Campaign selection + historical mission framework | Not started. Needs mission JSON schema with `status: verified/fictionalised/disputed` and `sources` per mission |
+| 2 | Campaign selection + historical mission framework | **DONE as a framework + 5 sample missions.** ~45 further missions from the brief still need research, level design and review (see content policy) |
 | 3 | International weapon catalogue + customisation | Not started. Needs data-driven weapons.json, attachment slots, per-era availability |
 | 4 | Friendly squad AI, enemy upgrades, rigged characters | Not started. Needs command bus in `sim/`, skeletal models |
 | 5 | Networking (LAN, private, dedicated server) | Not started. Prerequisites: seeded RNG in sim, event-based sim, fixed tick |
@@ -15,6 +15,7 @@ Status legend: DONE = implemented and exercised by tests or a playthrough in the
 | 9 | Optimisation, packaging, documentation | Ongoing; real-hardware profiling still to do |
 
 ## Immediate next steps (suggested)
-1. You play Phase 1 on Windows and report frame rate, mouse feel and any visual problems.
-2. Replace procedural weapons with CC0 models via `assets/models/manifest.json`.
-3. Start Phase 2/3 together: JSON schemas first, then content.
+1. Play Phase 1/2 on Windows and report frame rate, mouse feel, input behaviour and visual problems.
+2. Review the sample campaign text and sources; decide which missions to author next (era by era).
+3. Phase 3: data-driven weapon catalogue (era availability is already enforced per mission via `loadout`).
+4. Replace procedural weapons with CC0 models via `assets/models/manifest.json`.

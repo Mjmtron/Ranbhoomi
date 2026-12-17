@@ -9,13 +9,15 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")      # pygame is only used for
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import pygame                                          # noqa: E402
 
-from panda3d.core import (CardMaker, ModifierButtons, Texture, TransparencyAttrib,       # noqa: E402
+from panda3d.core import (CardMaker, KeyboardButton, ModifierButtons, MouseButton, Texture, TransparencyAttrib,       # noqa: E402
                           WindowProperties, loadPrcFileData)
 
+from sim.campaign import STATUS_LABEL, CampaignError, load_campaign  # noqa: E402
 from sim.settings import (DIFF_ORDER, DIFFICULTY, QUALITY, SAVE_DIR, VERSION, Progress, Settings)  # noqa: E402
 
 UIW, UIH = 960, 540
 GAME_TITLE = "RANBHOOMI"
+STATUS_COL = {"verified": (120, 225, 150), "fictionalised": (150, 195, 255), "disputed": (255, 160, 90)}
 
 KEYMAP = {
     "arrow_up": pygame.K_UP, "arrow_down": pygame.K_DOWN, "arrow_left": pygame.K_LEFT,
@@ -78,7 +80,7 @@ class RanbhoomiApp:
         self._make_overlay()
         self.state = "menu"
         self.world = None
-        self.mission, self.campaign, self.stealth = 1, False, False
+        self.mission, self.tactical_campaign, self.stealth = 1, False, False
         self.t = 0.0
         self.use_t, self.use_cross, self.c_t, self.c_cross = 0.0, False, 0.0, False
         self.controls_return = self.settings_return = "menu"
@@ -86,6 +88,8 @@ class RanbhoomiApp:
         self.end_menu = None
         self.running = True
         self.down = set()
+        self.forced = set()              # lets tests inject held keys
+        self.handles = self._button_handles()
         self.events = []
         self.mouse_captured = False
         self.mouse_px = (0, 0)
@@ -93,6 +97,13 @@ class RanbhoomiApp:
         self.menu_world.fade = 0
         self.menu_world.player.flashlight = True
         self.menus = {}
+        self.hist_mode, self.hist_mission, self.hist_era, self.brief_page = False, None, None, 0
+        self.notice, self.notice_t = "", 0.0
+        try:
+            self.campaign = load_campaign()
+        except (CampaignError, OSError, ValueError) as exc:
+            print("Historical campaign unavailable:", exc)
+            self.campaign = None
         self.build_menus()
         self._bind_input()
         self.audio.start_ambient()
@@ -136,8 +147,27 @@ class RanbhoomiApp:
         b.accept("wheel_up", self._wheel, [1])
         b.accept("wheel_down", self._wheel, [-1])
 
+    @staticmethod
+    def _button_handles():
+        h = {}
+        for c in "abcdefghijklmnopqrstuvwxyz0123456789":
+            h[c] = KeyboardButton.asciiKey(c)
+        h.update(space=KeyboardButton.space(), lshift=KeyboardButton.lshift(), lcontrol=KeyboardButton.lcontrol(),
+                 tab=KeyboardButton.tab(), mouse1=MouseButton.one(), mouse3=MouseButton.three())
+        return h
+
+    def poll_input(self):
+        """Held keys/buttons are polled every frame (more reliable than tracking press/release events when
+        several keys and mouse buttons overlap). Right shift / right ctrl count as their left twins."""
+        mw = self.base.mouseWatcherNode
+        down = {n for n, hd in self.handles.items() if mw.isButtonDown(hd)}
+        if mw.isButtonDown(KeyboardButton.rshift()):
+            down.add("lshift")
+        if mw.isButtonDown(KeyboardButton.rcontrol()):
+            down.add("lcontrol")
+        self.down = down | self.forced
+
     def _key_down(self, name):
-        self.down.add(name)
         self.events.append(pygame.event.Event(pygame.KEYDOWN, key=KEYMAP[name]))
 
     def _key_repeat(self, name):
@@ -145,15 +175,13 @@ class RanbhoomiApp:
             self.events.append(pygame.event.Event(pygame.KEYDOWN, key=KEYMAP[name]))
 
     def _key_up(self, name):
-        self.down.discard(name)
         self.events.append(pygame.event.Event(pygame.KEYUP, key=KEYMAP[name]))
 
     def _mouse_down(self, btn):
-        self.down.add("mouse%d" % btn)
         self.events.append(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=btn, pos=self.mouse_px))
 
     def _mouse_up(self, btn):
-        self.down.discard("mouse%d" % btn)
+        pass
 
     def _wheel(self, d):
         self.events.append(pygame.event.Event(pygame.MOUSEWHEEL, y=d))
@@ -178,14 +206,15 @@ class RanbhoomiApp:
         Menu, cfg = self.Menu, self.cfg
         m = {}
         m["menu"] = Menu("RANBHOOMI", [
-            dict(label="NEW CAMPAIGN", fn=self.new_campaign),
-            dict(label="CONTINUE", fn=self.continue_campaign),
-            dict(label="TACTICAL ROOM CLEARING", fn=lambda: self.goto("select")),
+            dict(label="HISTORICAL CAMPAIGN", fn=self.open_hist),
+            dict(label="TACTICAL CAMPAIGN: NEW", fn=self.new_campaign),
+            dict(label="TACTICAL CAMPAIGN: CONTINUE", fn=self.continue_campaign),
+            dict(label="MISSION SELECT", fn=lambda: self.goto("select")),
             dict(label="STEALTH MODE", fn=lambda: self.goto("stealth_select")),
             dict(label="CONTROLS", fn=lambda: self.open_controls("menu")),
             dict(label="SETTINGS", fn=lambda: self.open_settings("menu")),
             dict(label="EXIT", fn=self.quit),
-        ], "The Indian War Chronicles  -  Phase 1: Tactical Room Clearing")
+        ], "The Indian War Chronicles  -  Phase 2: Historical Campaign Framework")
         st_items = [dict(label=(lambda i=i: f"{i}. {MISSIONS[i]['title']}   "
                                 f"[{self.progress.d['best'].get('S' + str(i), '-')}]"),
                          fn=lambda i=i: self.open_briefing(i, False, True)) for i in MISSIONS]
@@ -234,7 +263,7 @@ class RanbhoomiApp:
             dict(label="Difficulty", kind="choice", options=DIFF_ORDER,
                  get=lambda: cfg.difficulty, set=lambda v: cfg.set("difficulty", v)),
             dict(label="BACK", fn=lambda: self.goto("stealth_select" if self.stealth else
-                                                    ("select" if not self.campaign else "menu"))),
+                                                    ("select" if not self.tactical_campaign else "menu"))),
         ])
         self.menus = m
 
@@ -273,15 +302,21 @@ class RanbhoomiApp:
     def open_briefing(self, mission, campaign, stealth=None):
         if stealth is None:
             stealth = bool(self.cfg.stealth)
-        self.mission, self.campaign, self.stealth = mission, campaign, stealth
+        self.mission, self.tactical_campaign, self.stealth = mission, campaign, stealth
+        self.hist_mode = False
         self.menus["briefing"].sel = 0
         self.goto("briefing")
 
     def start_mission(self, mission):
+        """`mission` is a built-in mission number or a historical mission spec dict."""
         self.mission = mission
+        self.hist_mode = isinstance(mission, dict)
+        if self.hist_mode:
+            self.stealth = False
         self.cfg.save()
         self.audio.stop_all()
         self.world = self.World(mission, self.cfg, self.audio, self.cfg.difficulty, stealth=self.stealth)
+        self.play_t0 = self.t
         self.audio.start_ambient()
         self.state = "play"
         self.set_mouse(True)
@@ -311,6 +346,8 @@ class RanbhoomiApp:
     def build_end_menu(self):
         w = self.world
         items = []
+        if self.hist_mode:
+            return self.build_hist_end_menu()
         if w.state == "success":
             if self.stealth:
                 best = self.progress.d["best"]
@@ -411,6 +448,7 @@ class RanbhoomiApp:
         dt = min(0.05, max(0.0005, self.base.clock.getDt()))
         self.last_dt = dt
         self.t += dt
+        self.poll_input()
         events, self.events = self.events, []
         try:
             for ev in events:
@@ -466,13 +504,15 @@ class RanbhoomiApp:
         self.hud.draw(self.ui, w, dt, show_obj_full=("tab" in self.down))
         if self.show_map:
             self.hud.draw_map(self.ui, w)
+        if self.hist_mode:
+            self.draw_title_card(w)
         if w.state != "play" and self.end_menu is None:
             self.build_end_menu()
             self.state = "end"
 
     def frame_menu(self, events, dt):
         st = self.state
-        if st in ("pause", "end") and self.world is not None:
+        if st in ("pause", "end", "hist_debrief") and self.world is not None:
             self.renderer.update(self.world, 0.0, self.t)
         else:
             mw = self.menu_world
@@ -480,7 +520,7 @@ class RanbhoomiApp:
             mw.player.pitch = 0
             self.renderer.update(mw, dt, self.t, menu=True)
         veil = pygame.Surface((self.W, self.H), pygame.SRCALPHA)
-        veil.fill((0, 0, 0, 150 if st != "end" else 190))
+        veil.fill((0, 0, 0, 205 if st in ("hist_briefing", "hist_sources", "hist_debrief") else (150 if st != "end" else 190)))
         self.ui.blit(veil, (0, 0))
         m = self.end_menu if st == "end" else self.menus[st]
         for ev in events:
@@ -495,10 +535,25 @@ class RanbhoomiApp:
                     self.goto("menu")
                     return
                 if st == "briefing":
-                    self.goto("stealth_select" if self.stealth else ("menu" if self.campaign else "select"))
+                    self.goto("stealth_select" if self.stealth else ("menu" if self.tactical_campaign else "select"))
                     return
                 if st == "controls":
                     self.goto(self.controls_return)
+                    return
+                if st == "eras":
+                    self.goto("menu")
+                    return
+                if st == "era_missions":
+                    self.goto("eras")
+                    return
+                if st == "hist_briefing":
+                    self.open_era(self.hist_era)
+                    return
+                if st == "hist_sources":
+                    self.goto("hist_briefing")
+                    return
+                if st == "hist_debrief":
+                    self.goto("end")
                     return
             if ev.type == pygame.KEYDOWN and ev.key == pygame.K_F11:
                 continue
@@ -511,11 +566,220 @@ class RanbhoomiApp:
             self.draw_briefing(m)
         elif st == "end":
             self.draw_end(m)
+        elif st == "hist_briefing":
+            self.draw_hist_briefing(self.hist_mission)
+        elif st == "hist_sources":
+            self.draw_hist_sources(self.hist_mission)
+        elif st == "hist_debrief":
+            self.draw_hist_debrief(self.hist_mission)
         else:
             m.draw(self.ui, self.hud)
+        if self.notice_t > 0:
+            self.notice_t -= dt
+            self.hud.text(self.ui, self.notice, self.hud.f_m, (self.W // 2, int(self.H * 0.95)), (255, 170, 120), "c")
         if st == "menu":
             self.hud.text(self.ui, VERSION, self.hud.f_s,
                           (self.W // 2, self.H - 24), (150, 150, 150), "c")
+
+    # ------------------------------------------------------------------ historical campaign
+    def hist_progress(self):
+        return self.progress.d.setdefault("hist", {})
+
+    def open_hist(self):
+        if self.campaign is None:
+            self.notice, self.notice_t = "Historical campaign data could not be loaded (see console).", 3.0
+            return
+        hist, camp = self.hist_progress(), self.campaign
+        items = []
+        for era in camp.eras:
+            ms = camp.era_missions(era["id"])
+            if not ms:
+                continue
+            items.append(dict(label=(lambda era=era, ms=ms: "%s   [%d/%d]" % (
+                era["title"], sum(1 for m in ms if m["id"] in hist), len(ms))),
+                fn=lambda era=era: self.open_era(era)))
+        items.append(dict(label="BACK", fn=lambda: self.goto("menu")))
+        self.menus["eras"] = self.Menu("HISTORICAL CAMPAIGN", items,
+                                       "Verified history, clearly separated from fiction")
+        self.goto("eras")
+
+    def open_era(self, era):
+        camp, hist = self.campaign, self.hist_progress()
+        self.hist_era = era
+        items = []
+        for m in camp.era_missions(era["id"]):
+            def label(m=m):
+                tag = hist.get(m["id"]) and "[%s]" % hist[m["id"]] or ("[LOCKED]" if not camp.unlocked(m, hist) else "[ ]")
+                return "%s   %s%s" % (m["title"], "(optional)  " if m.get("optional") else "", tag)
+            items.append(dict(label=label, fn=lambda m=m: self.pick_hist_mission(m)))
+        items.append(dict(label="BACK", fn=lambda: self.goto("eras")))
+        self.menus["era_missions"] = self.Menu(era["title"], items, era.get("years", ""))
+        self.goto("era_missions")
+
+    def pick_hist_mission(self, m):
+        camp, hist = self.campaign, self.hist_progress()
+        if not camp.unlocked(m, hist):
+            pre = camp.by_id[m["unlock_after"]]["title"]
+            self.notice, self.notice_t = "Locked: complete %s first." % pre, 2.5
+            return
+        self.hist_mission = m
+        self.brief_page = 0
+        cfg = self.cfg
+        self.menus["hist_briefing"] = self.Menu("", [
+            dict(label="DEPLOY", fn=lambda: self.start_mission(self.campaign.spec(self.hist_mission["id"]))),
+            dict(label="Page", kind="choice", options=["HISTORICAL RECORD", "YOUR MISSION"],
+                 get=lambda: ["HISTORICAL RECORD", "YOUR MISSION"][self.brief_page],
+                 set=lambda v: setattr(self, "brief_page", 0 if v == "HISTORICAL RECORD" else 1)),
+            dict(label="SOURCES AND NOTES", fn=lambda: self.goto("hist_sources")),
+            dict(label="Difficulty", kind="choice", options=DIFF_ORDER,
+                 get=lambda: cfg.difficulty, set=lambda v: cfg.set("difficulty", v)),
+            dict(label="BACK", fn=lambda: self.open_era(self.hist_era)),
+        ])
+        self.menus["hist_sources"] = self.Menu("", [dict(label="BACK", fn=lambda: self.goto("hist_briefing"))])
+        self.goto("hist_briefing")
+
+    def build_hist_end_menu(self):
+        w, m = self.world, self.hist_mission
+        items = []
+        if w.state == "success":
+            self.progress.record_hist(m["id"], w.rating)
+            items.append(dict(label="DEBRIEF", fn=lambda: self.goto("hist_debrief")))
+            nxt = self.campaign.next_mission(m, self.hist_progress())
+            if nxt is not None:
+                items.append(dict(label="NEXT MISSION", fn=lambda nxt=nxt: self.pick_hist_mission(nxt)))
+        items.append(dict(label="RETRY MISSION", fn=lambda: self.start_mission(self.mission)))
+        items.append(dict(label="MISSION LIST", fn=lambda: self.open_era(self.hist_era or self.campaign.eras[0])))
+        items.append(dict(label="MAIN MENU", fn=self.to_main_menu))
+        self.end_menu = self.Menu("", items)
+        self.menus["hist_debrief"] = self.Menu("", [dict(label="BACK TO RESULTS", fn=lambda: self.goto("end"))])
+        self.set_mouse(False)
+
+    # -- text helpers ------------------------------------------------------------
+    @staticmethod
+    def wrap(font, text, width):
+        lines, cur = [], ""
+        for word in text.split():
+            test = (cur + " " + word).strip()
+            if font.size(test)[0] <= width or not cur:
+                cur = test
+            else:
+                lines.append(cur)
+                cur = word
+        if cur:
+            lines.append(cur)
+        return lines
+
+    def draw_status_items(self, items, x, y, width, ymax):
+        """Each paragraph: a coloured status badge in a left column, wrapped text on the right."""
+        h = self.hud
+        col_w = 150
+        for it in items:
+            lines = self.wrap(h.f_s, it["text"], width - col_w)
+            need = len(lines) * (h.f_s.get_height() + 1) + 7
+            if y + need > ymax:
+                h.text(self.ui, "...", h.f_s, (x + col_w, y), (160, 160, 160), "tl")
+                break
+            col = STATUS_COL[it["status"]]
+            pygame.draw.rect(self.ui, col, (x, y + 1, 5, need - 9))
+            h.text(self.ui, STATUS_LABEL[it["status"]], h.f_s, (x + 12, y), col, "tl", shadow=False)
+            for i, ln in enumerate(lines):
+                h.text(self.ui, ln, h.f_s, (x + col_w, y + i * (h.f_s.get_height() + 1)), (222, 222, 222), "tl", shadow=False)
+            y += need
+        return y
+
+    def hist_header(self, m):
+        h, W, H = self.hud, self.W, self.H
+        h.text(self.ui, m["title"], h.f_l, (W // 2, int(H * 0.03)), (235, 235, 235), "tc")
+        h.text(self.ui, "%s  -  %s" % (m["location"], m["date"]), h.f_m, (W // 2, int(H * 0.03) + h.f_l.get_height()),
+               (200, 170, 90), "tc")
+
+    def draw_hist_briefing(self, m):
+        h, W, H = self.hud, self.W, self.H
+        self.hist_header(m)
+        x, width, y, ymax = int(W * 0.06), int(W * 0.88), int(H * 0.17), int(H * 0.70)
+        if self.brief_page == 0:
+            h.text(self.ui, "HISTORICAL RECORD", h.f_m, (x, y - 2), (255, 200, 80), "tl")
+            self.draw_status_items(m["history"], x, y + 22, width, ymax)
+        else:
+            h.text(self.ui, "YOUR MISSION", h.f_m, (x, y - 2), (255, 200, 80), "tl")
+            y += 22
+            y = self.draw_status_items(m["scenario"], x, y, width, ymax)
+            y = self.draw_status_items([dict(text="You play: " + m["protagonist"]["name"] +
+                                             ". Radio dialogue in this mission is invented.", status="fictionalised")],
+                                       x, y, width, ymax)
+            h.text(self.ui, "OBJECTIVES", h.f_m, (x, y + 2), (255, 200, 80), "tl")
+            y += 24
+            for o in m["level"]["objectives"]:
+                tag = "PRIMARY  " if o["primary"] else "SECONDARY"
+                h.text(self.ui, "%s   %s" % (tag, o["text"]), h.f_s, (x + 12, y),
+                       (255, 230, 150) if o["primary"] else (190, 190, 190), "tl", shadow=False)
+                y += h.f_s.get_height() + 2
+            if m.get("weapon_note"):
+                y += 6
+                for ln in self.wrap(h.f_s, "Equipment: " + m["weapon_note"], width):
+                    h.text(self.ui, ln, h.f_s, (x + 12, y), (200, 180, 130), "tl", shadow=False)
+                    y += h.f_s.get_height() + 1
+        h.text(self.ui, "VERIFIED = backed by the sources   FICTIONALISED = invented for gameplay   DISPUTED = accounts differ",
+               h.f_s, (W // 2, int(H * 0.70)), (150, 150, 150), "tc", shadow=False)
+        self.menus["hist_briefing"].draw(self.ui, h, y0=0.76)
+
+    def draw_hist_sources(self, m):
+        h, W, H = self.hud, self.W, self.H
+        self.hist_header(m)
+        x, width, y = int(W * 0.06), int(W * 0.88), int(H * 0.17)
+        h.text(self.ui, "SOURCES (type the address into a browser to read them)", h.f_m, (x, y), (255, 200, 80), "tl")
+        y += 24
+        for i, sdef in enumerate(m["sources"], 1):
+            h.text(self.ui, "%d. %s" % (i, sdef["title"]), h.f_s, (x + 8, y), (230, 230, 230), "tl", shadow=False)
+            y += h.f_s.get_height() + 1
+            url = sdef["url"]
+            while url:
+                cut = len(url)
+                while h.f_s.size(url[:cut])[0] > width - 30:
+                    cut -= 1
+                h.text(self.ui, url[:cut], h.f_s, (x + 22, y), (130, 170, 220), "tl", shadow=False)
+                y += h.f_s.get_height()
+                url = url[cut:]
+            y += 3
+        notes = [it for it in m["history"] + m["debrief"]["success"] if it.get("note")]
+        if notes:
+            y += 4
+            h.text(self.ui, "WHY SOME FIGURES ARE MARKED DISPUTED", h.f_m, (x, y), (255, 160, 90), "tl")
+            y += 22
+            for it in notes:
+                for ln in self.wrap(h.f_s, it["note"], width - 20):
+                    h.text(self.ui, ln, h.f_s, (x + 8, y), (215, 195, 170), "tl", shadow=False)
+                    y += h.f_s.get_height() + 1
+                y += 3
+        self.menus["hist_sources"].draw(self.ui, h, y0=0.94)
+
+    def draw_hist_debrief(self, m):
+        h, W, H = self.hud, self.W, self.H
+        self.hist_header(m)
+        x, width, y = int(W * 0.06), int(W * 0.88), int(H * 0.18)
+        h.text(self.ui, "DEBRIEF", h.f_m, (x, y - 2), (255, 200, 80), "tl")
+        self.draw_status_items(m["debrief"]["success"], x, y + 22, width, int(H * 0.78))
+        self.menus["hist_debrief"].draw(self.ui, h, y0=0.9)
+
+    def draw_title_card(self, w):
+        """Cinematic introduction: date / place / status, fading in and out over the first seconds."""
+        t = self.t - self.play_t0
+        dur = 5.5
+        if t > dur or self.hist_mission is None:
+            return
+        a = min(1.0, t / 0.8, (dur - t) / 1.2)
+        m = self.hist_mission
+        h, W, H = self.hud, self.W, self.H
+        card = pygame.Surface((W, H), pygame.SRCALPHA)
+        pygame.draw.rect(card, (0, 0, 0, 170), (0, int(H * 0.36), W, int(H * 0.26)))
+        h.text(card, m["date"].upper(), h.f_m, (W // 2, int(H * 0.39)), (255, 200, 80), "tc")
+        h.text(card, m["title"], h.f_l, (W // 2, int(H * 0.39) + h.f_m.get_height() + 4), (240, 240, 240), "tc")
+        h.text(card, m["location"], h.f_m, (W // 2, int(H * 0.39) + h.f_m.get_height() + h.f_l.get_height() + 8),
+               (190, 190, 190), "tc")
+        h.text(card, "Historical setting. The playable scenario and its characters are fictionalised.", h.f_s,
+               (W // 2, int(H * 0.58)), (150, 195, 255), "tc")
+        card.set_alpha(int(255 * max(0.0, a)))
+        self.ui.blit(card, (0, 0))
 
     # ------------------------------------------------------------------ screens (ported from Room Clear)
     CONTROLS = [
@@ -608,7 +872,7 @@ class RanbhoomiApp:
             y += int(H * 0.034)
         if ok:
             h.text(self.ui, f"RATING  {w.rating}", h.f_xl, (W * 0.5, int(H * 0.69)), (255, 210, 90), "c")
-        m.draw(self.ui, h, y0=0.78)
+        m.draw(self.ui, h, y0=0.78 if len(m.items) <= 4 else 0.74)
 
     def run(self):
         try:

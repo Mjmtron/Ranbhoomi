@@ -25,10 +25,11 @@ MODEL_DIR = os.path.join(ROOT, "assets", "models")
 
 
 class ModelOverrides:
-    def __init__(self, base):
+    def __init__(self, base, model_dir=MODEL_DIR):
         self.base = base
+        self.model_dir = model_dir
         self.manifest = {}
-        path = os.path.join(MODEL_DIR, "manifest.json")
+        path = os.path.join(model_dir, "manifest.json")
         try:
             with open(path, "r", encoding="utf-8") as fh:
                 self.manifest = json.load(fh)
@@ -37,18 +38,19 @@ class ModelOverrides:
         self.gltf_ok = False
         if self.manifest:
             try:
-                import gltf
-                gltf.patch_loader(base.loader)
+                import gltf             # panda3d-gltf registers the .glb/.gltf loader plugin itself
+                if hasattr(gltf, "patch_loader"):       # very old versions needed an explicit patch
+                    gltf.patch_loader(base.loader)
                 self.gltf_ok = True
-            except Exception as exc:    # panda3d-gltf missing: only non-glTF formats work
-                print("glTF loader unavailable:", exc)
+            except ImportError:
+                print("panda3d-gltf is not installed: only .obj/.egg/.bam model overrides will work")
         self.loaded = []
 
     def _load(self, category, name):
         ent = self.manifest.get(category, {}).get(name)
         if not ent:
             return None
-        fn = os.path.join(MODEL_DIR, ent.get("file", ""))
+        fn = os.path.join(self.model_dir, ent.get("file", ""))
         if not os.path.isfile(fn):
             return None
         try:

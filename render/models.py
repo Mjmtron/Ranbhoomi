@@ -259,10 +259,16 @@ def _hat(m, kind, col):
         m.box((0, -0.01, HEAD_Z + 0.095), (0.23, 0.25, 0.08), col)
 
 
-def build_humanoid_meshes(kind):
-    """Return dict of Mesh objects with each limb built around its joint pivot."""
+def build_humanoid_meshes(kind, style=None):
+    """Return dict of Mesh objects with each limb built around its joint pivot.
+    `style` optionally overrides the palette (uni, pants, helmet, vest, hat) - used for faction/era looks."""
     from render.proc_assets import PAL
-    p = PAL[kind]
+    p = dict(PAL[kind])
+    if style:
+        for k, v in style.items():
+            if k in ("helmet", "hat") and kind in ("commander", "heavy", "sniper"):
+                continue            # keep the headgear that identifies special classes
+            p[k] = tuple(v) if isinstance(v, (list, tuple)) else v
     uni, vest, pants, hat_col = p["uni"], p["vest"], p["pants"], p["helmet"]
     boots = (30, 26, 24)
     soldier = kind not in ("civilian", "hostage")

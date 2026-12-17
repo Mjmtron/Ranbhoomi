@@ -27,9 +27,9 @@ press("enter")                       # DEPLOY
 assert app.state == "play", app.state
 step(10)
 for k in ("w",):
-    app.down.add(k)
+    app.forced.add(k)
 step(60)
-app.down.discard("w")
+app.forced.discard("w")
 shot("3_play")
 app._mouse_down(1); step(5); shot("4_fire"); app._mouse_up(1)
 press("escape"); assert app.state == "pause"; shot("5_pause")

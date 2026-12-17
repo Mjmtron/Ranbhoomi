@@ -89,14 +89,22 @@ class Progress:
     """Campaign progress: furthest mission reached and best ratings."""
 
     def __init__(self):
-        self.d = load_json("progress.json", dict(next=1, best={}))
+        self.d = load_json("progress.json", dict(next=1, best={}, hist={}))
 
     @property
     def next_mission(self):
         return int(self.d.get("next", 1))
 
     def reset(self):
-        self.d = dict(next=1, best={})
+        hist = self.d.get("hist", {})
+        self.d = dict(next=1, best={}, hist=hist)      # restarting the Room Clear campaign keeps historical progress
+        self.save()
+
+    def record_hist(self, mission_id, rating):
+        order = "DCBAS"
+        hist = self.d.setdefault("hist", {})
+        if mission_id not in hist or order.index(rating) > order.index(hist[mission_id]):
+            hist[mission_id] = rating
         self.save()
 
     def record(self, mission, rating, success):

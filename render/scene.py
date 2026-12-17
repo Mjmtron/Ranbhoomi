@@ -140,7 +140,7 @@ class SceneRenderer:
         self.vm_lens = lens
         self.vm_cam = self.vm_root.attachNewNode(cam)
         dr = base.win.makeDisplayRegion()
-        dr.setSort(20)
+        dr.setSort(5)       # above the world (0), below the 2D HUD overlay (render2d = 10)
         dr.setClearDepthActive(True)
         dr.setCamera(self.vm_cam)
         self.vm_dr = dr
@@ -269,12 +269,13 @@ class SceneRenderer:
 
     def _actors(self, w, f, dt):
         live = set()
+        style = w.level.cfg.get("enemy_style")
         for e in f.enemies:
             key = id(e)
             live.add(key)
             h = self.actors.get(key)
             if h is None:
-                h = self.actors[key] = Humanoid(e.etype, self.lib, self.dyn)
+                h = self.actors[key] = Humanoid(e.etype, self.lib, self.dyn, style)
             h.update(e, self._light_at(f, e.x, e.y), dt, True)
         for c in f.civs:
             key = id(c)
