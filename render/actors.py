@@ -3,8 +3,28 @@ import math
 
 from panda3d.core import NodePath, TransparencyAttrib
 
-from render.models import Mesh, build_humanoid_meshes
+from render.models import Mesh, humanoid_geoms
 from sim.settings import ZS
+
+
+_SHARED = {}
+
+
+def _shadow_geom():
+    if "shadow" not in _SHARED:
+        m = Mesh()
+        m.quad([(-0.45, -0.45, 0.015), (0.45, -0.45, 0.015), (0.45, 0.45, 0.015), (-0.45, 0.45, 0.015)],
+               [(1, 1, 1, 1)] * 4)
+        _SHARED["shadow"] = m.build("shadow")
+    return _SHARED["shadow"]
+
+
+def _flash_geom():
+    if "flash" not in _SHARED:
+        m = Mesh()
+        m.quad([(-0.3, 0, -0.3), (0.3, 0, -0.3), (0.3, 0, 0.3), (-0.3, 0, 0.3)], [(1, 0.9, 0.5, 1)] * 4)
+        _SHARED["flash"] = m.build("flash")
+    return _SHARED["flash"]
 
 
 def _lerp(a, b, t):
@@ -16,14 +36,11 @@ class Humanoid:
 
     def __init__(self, kind, lib, parent, style=None):
         self.kind = kind
-        mesh = build_humanoid_meshes(kind, style)
+        mesh = humanoid_geoms(kind, style)
         self.soldier = mesh["soldier"]
         self.root = parent.attachNewNode("actor_" + kind)
         # blob shadow stays on the ground and does not rotate with the body
-        sh = Mesh()
-        sh.quad([(-0.45, -0.45, 0.015), (0.45, -0.45, 0.015), (0.45, 0.45, 0.015), (-0.45, 0.45, 0.015)],
-                [(1, 1, 1, 1)] * 4)
-        self.shadow = sh.np("shadow", self.root)
+        self.shadow = self.root.attachNewNode(_shadow_geom())
         self.shadow.setTexture(lib.shadow)
         self.shadow.setTransparency(TransparencyAttrib.M_alpha)
         self.shadow.setDepthWrite(False)
@@ -32,28 +49,27 @@ class Humanoid:
         self.fall.setZ(self.HIP_Z)
         self.body = self.fall.attachNewNode("body")
         self.body.setZ(-self.HIP_Z)
-        mesh["torso"].np("torso", self.body)
+        self.root.setTwoSided(True)
+        self.body.attachNewNode(mesh["torso"])
         self.lleg = self.body.attachNewNode("lleg")
         self.lleg.setPos(-0.10, 0, self.HIP_Z)
-        mesh["leg"].np("leg", self.lleg)
+        self.lleg.attachNewNode(mesh["leg"])
         self.rleg = self.body.attachNewNode("rleg")
         self.rleg.setPos(0.10, 0, self.HIP_Z)
-        mesh["leg"].np("leg", self.rleg)
+        self.rleg.attachNewNode(mesh["leg"])
         self.larm = self.body.attachNewNode("larm")
         self.larm.setPos(-0.27, 0, 1.45)
-        mesh["arm"].np("arm", self.larm)
+        self.larm.attachNewNode(mesh["arm"])
         self.rarm = self.body.attachNewNode("rarm")
         self.rarm.setPos(0.27, 0, 1.45)
-        mesh["arm"].np("arm", self.rarm)
+        self.rarm.attachNewNode(mesh["arm"])
         self.gun = None
         self.flash = None
         if self.soldier:
             self.gun = self.body.attachNewNode("gun")
-            mesh["gun"].np("rifle", self.gun)
+            self.gun.attachNewNode(mesh["gun"])
             self.gun.setPos(0.12, 0.15, 1.2)
-            m = Mesh()
-            m.quad([(-0.3, 0, -0.3), (0.3, 0, -0.3), (0.3, 0, 0.3), (-0.3, 0, 0.3)], [(1, 0.9, 0.5, 1)] * 4)
-            self.flash = m.np("flash", self.gun)
+            self.flash = self.gun.attachNewNode(_flash_geom())
             self.flash.setTexture(lib.flash)
             self.flash.setTransparency(TransparencyAttrib.M_alpha)
             self.flash.setPos(0, 0.8, 0.04)

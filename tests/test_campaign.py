@@ -59,7 +59,10 @@ class DataRules(unittest.TestCase):
     def test_bad_status_weapon_and_room_are_rejected(self):
         self.assertTrue(self._broken(lambda m: m["history"][0].update(status="probably")))
         self.assertTrue(self._broken(lambda m: m["cfg"].update(loadout=["LASER"])))
-        self.assertTrue(self._broken(lambda m: m["level"]["floors"][0]["top"].append([7, "castle", ""])))
+        def bad_kind(m):
+            fl = m["level"]["floors"][0]
+            fl["rooms"][next(iter(fl["rooms"]))]["kind"] = "castle"
+        self.assertTrue(self._broken(bad_kind))
 
     def test_invalid_campaign_raises(self):
         d = copy.deepcopy(DATA)
@@ -133,7 +136,7 @@ class Playable(unittest.TestCase):
         w = World(c.spec("haifa_1918"), Settings(), Null(), "NORMAL")
         for _ in range(60 * 3):
             w.update(1 / 60, Controls())
-        self.assertTrue(any("customs house" in m["text"] for m in w.msgs))
+        self.assertTrue(any("Dismount" in m["text"] for m in w.msgs))
 
     def test_builtin_missions_unchanged(self):
         w = World(1, Settings(), Null(), "NORMAL")

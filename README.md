@@ -13,6 +13,13 @@ and are not shown in the menus. See `DEVELOPMENT_ROADMAP.md`.
 Manual: `python -m venv .venv`, activate it, `pip install -r requirements.txt`, `python main.py`.
 Linux/macOS work the same way (`python3 main.py`).
 
+## Maps and performance (Phase 2.1)
+Every mission now has its own hand-designed map and materials (atrium tower, garden villa, container yard, cave
+tunnels and bunker, fortress; plus alleys, trenches, desert post, harbour and terminal for the historical missions):
+see `docs/MAPS.md` and the overhead renders in `docs/maps/`. Performance: the main frame-time cost (a 10 ms HUD upload)
+and loading hitches were removed; press **F3** in a mission for live frame times. Notes on C++ vs Python and what to do
+if it still stutters on your PC: `docs/PERFORMANCE.md`.
+
 ## What is new in Phase 2: Historical Campaign
 Main menu -> HISTORICAL CAMPAIGN -> era -> mission. Five sample missions (not the full list from the design brief):
 Haifa 1918 (WWI), Kohima 1944 (WWII), Longewala 1971 and Operation Cactus 1988 (post-independence) and an optional

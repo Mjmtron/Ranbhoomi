@@ -2,7 +2,8 @@
 from panda3d.core import NodePath, TransparencyAttrib
 
 from render.models import Mesh
-from sim.level import DOOR, FLOOR, STAIRS_DOWN, STAIRS_UP, T_FULL, T_H, T_SOLID, T_TEX, VOID, WINDOW
+from sim.level import (DOOR, FLOOR, ROOM_KINDS, STAIRS_DOWN, STAIRS_UP, T_FULL, T_H, T_SOLID, T_TEX, VOID,
+                       WINDOW)
 from sim.settings import WALL_M, ZS
 
 DOOR_H = 2.1
@@ -92,6 +93,15 @@ class FloorGeometry:
                 n.setBin("transparent", 20)
         self.root.setTwoSided(True)
 
+    def _ceil_key(self, x, y):
+        """Per-room ceiling look (tin roof, cave rock) falling back to the floor's theme."""
+        ri = self.f.room_of[y][x]
+        if ri >= 0:
+            c = ROOM_KINDS[self.f.rooms[ri].kind].get("ceil")
+            if c:
+                return "ceiling_" + c
+        return self.ceil_key
+
     def _floor_cell(self, x, y, t):
         f = self.f
         name = f.floor_tex[y][x]
@@ -100,7 +110,7 @@ class FloorGeometry:
              _shade(self._corner_light(x + 1, y + 1)), _shade(self._corner_light(x, y + 1))]
         fm.quad([(x, -y, 0), (x + 1, -y, 0), (x + 1, -(y + 1), 0), (x, -(y + 1), 0)], c)
         if not f.outdoor[y][x]:
-            cm = self._mesh(self.ceil_key)
+            cm = self._mesh(self._ceil_key(x, y))
             cc = [_shade(l, 0.78) for l in (self._corner_light(x, y), self._corner_light(x + 1, y),
                                             self._corner_light(x + 1, y + 1), self._corner_light(x, y + 1))]
             cm.quad([(x, -y, WALL_M), (x + 1, -y, WALL_M), (x + 1, -(y + 1), WALL_M), (x, -(y + 1), WALL_M)], cc)
@@ -116,7 +126,7 @@ class FloorGeometry:
         self._mesh("floor:" + name).quad([(x, -y, 0), (x + 1, -y, 0), (x + 1, -(y + 1), 0), (x, -(y + 1), 0)],
                                           [_shade(L)] * 4)
         if not self.f.outdoor[y][x]:
-            self._mesh(self.ceil_key).quad([(x, -y, WALL_M), (x + 1, -y, WALL_M), (x + 1, -(y + 1), WALL_M),
+            self._mesh(self._ceil_key(x, y)).quad([(x, -y, WALL_M), (x + 1, -y, WALL_M), (x + 1, -(y + 1), WALL_M),
                                         (x, -(y + 1), WALL_M)], [_shade(L, 0.78)] * 4)
 
     def _wall_block(self, x, y, t):

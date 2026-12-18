@@ -104,6 +104,7 @@ class SceneRenderer:
         self.charge_nodes = {}
         self.smoke_nodes = {}
         self.t = 0.0
+        self._puff_geom = None
         self.light_v = Vec4(0, 0, 1.15, 0)
         self.fog_v = Vec4(0.02, 0.025, 0.04, 0.03)
         self.misc_v = Vec4(0, 0, 0, 0)
@@ -178,6 +179,21 @@ class SceneRenderer:
         self.vm_lens.setAspectRatio(aspect)
 
     # ------------------------------------------------------------------ floors
+    def prebuild(self, w):
+        """Build every floor's geometry and every actor model up front (at mission load) so that taking stairs or
+        meeting a new enemy type never causes a frame hitch during play."""
+        for f in w.floors:
+            if id(f) not in self.floor_geo:
+                self.floor_geo[id(f)] = FloorGeometry(f, self.lib)
+        style = w.level.cfg.get("enemy_style")
+        from render.models import humanoid_geoms
+        for kind in ("rifleman", "heavy", "sniper", "guard", "commander"):
+            humanoid_geoms(kind, style)
+        for kind in ("civilian", "hostage"):
+            humanoid_geoms(kind, None)
+        for kind in ("medkit", "ammo", "vest", "intel", "terminal"):
+            build_item(kind)
+
     def _enter_floor(self, f, w):
         self.cur_floor = f
         key = id(f)
@@ -211,6 +227,8 @@ class SceneRenderer:
             self.fog_v = Vec4(0.50, 0.57, 0.66, 0.018)
         self.base.setBackgroundColor(self.fog_v[0], self.fog_v[1], self.fog_v[2], 1)
         self._apply_uniforms()
+        # upload geometry/textures/shaders to the GPU now instead of stuttering on the first visible frame
+        self.base.render.prepareScene(self.base.win.getGsg())
 
     # ------------------------------------------------------------------ frame
     def update(self, w, dt, t, menu=False):
@@ -358,10 +376,12 @@ class SceneRenderer:
                 root = self.dyn.attachNewNode("smoke")
                 cards = []
                 rnd = random.Random(key)
-                for i in range(12):
+                if self._puff_geom is None:
                     m = Mesh()
                     m.quad([(-0.5, 0, -0.5), (0.5, 0, -0.5), (0.5, 0, 0.5), (-0.5, 0, 0.5)], [(1, 1, 1, 1)] * 4)
-                    c = m.np("puff", root)
+                    self._puff_geom = m.build("puff")
+                for i in range(12):
+                    c = root.attachNewNode(self._puff_geom)
                     c.setTexture(self.lib.puff)
                     c.setTransparency(TransparencyAttrib.M_alpha)
                     c.setDepthWrite(False)

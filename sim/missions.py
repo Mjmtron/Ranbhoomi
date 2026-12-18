@@ -156,3 +156,11 @@ class Level:
 
 def build(mid):
     return Level(mid)
+
+
+# Replace the original generated layouts by the hand-designed blueprint maps (objectives/config are unchanged).
+from .maps import BUILTIN as _BUILTIN   # noqa: E402
+
+for _k, _v in _BUILTIN.items():
+    MISSIONS[_k]["floors"] = _v["floors"]
+    MISSIONS[_k]["sub"] = _v["sub"]

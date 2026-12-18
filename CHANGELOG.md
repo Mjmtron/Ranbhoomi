@@ -1,5 +1,23 @@
 # Changelog
 
+## Phase 2.1 (maps and performance)
+### Added
+- Blueprint map format (rect rooms, links, openings, stairs, lamps, per-room materials) with strict validation and a
+  reachability check; 10 hand-designed maps (5 built-in missions, 5 historical) replacing the shared generated layout.
+- Materials: stone, adobe, plank, sandbag, rock, tin, pillar walls; sand, cobble, grass, planks, snow floors; tin and
+  rock ceilings; 14 new room kinds (atrium, hangar, cave, tunnel, bunker, courtyard, desert, garden, quay, alley, trench ...).
+- In-game performance monitor (F3: FPS, frame p95/worst, per-segment ms), `tests/profile_frame.py`,
+  `tests/render_topdown.py` (overhead map images), `tools/make_campaign.py` (campaign data generator).
+- Tests: `tests/test_maps.py` (reachability, distinct layouts/materials, rejection of broken plans, HUD map on every floor).
+### Fixed / improved
+- HUD overlay upload 10.7 ms -> 1.6 ms per frame (raw buffer, UV flip instead of CPU flip/convert).
+- Frame hitches 25-44 ms -> ~2.5 ms: actor/item geometry cached and instanced, all floors built at mission load,
+  GPU pre-upload, garbage collection tuned.
+- Out-of-range map start now reports a clear error instead of crashing.
+### Changed
+- Built-in missions keep their objectives, enemies and equipment but play on new maps.
+- Historical scenario texts updated to match the new (invented) layouts and say so.
+
 ## Phase 2 (historical campaign framework)
 ### Added
 - Campaign data format with strict validation (`sim/campaign.py`): VERIFIED / FICTIONALISED / DISPUTED paragraph

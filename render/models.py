@@ -259,6 +259,26 @@ def _hat(m, kind, col):
         m.box((0, -0.01, HEAD_Z + 0.095), (0.23, 0.25, 0.08), col)
 
 
+_HUMANOID_CACHE = {}
+
+
+def _style_key(style):
+    return tuple(sorted((k, tuple(v) if isinstance(v, (list, tuple)) else v) for k, v in (style or {}).items()))
+
+
+def humanoid_geoms(kind, style=None):
+    """GeomNodes for each body part, built once per (kind, style) and instanced by every actor of that look."""
+    key = (kind, _style_key(style))
+    g = _HUMANOID_CACHE.get(key)
+    if g is None:
+        m = build_humanoid_meshes(kind, style)
+        g = {"soldier": m["soldier"]}
+        for part in ("torso", "arm", "leg", "gun"):
+            g[part] = m[part].build(part)
+        _HUMANOID_CACHE[key] = g
+    return g
+
+
 def build_humanoid_meshes(kind, style=None):
     """Return dict of Mesh objects with each limb built around its joint pivot.
     `style` optionally overrides the palette (uni, pants, helmet, vest, hat) - used for faction/era looks."""
@@ -316,7 +336,20 @@ def build_humanoid_meshes(kind, style=None):
 
 
 # ======================================================================== props / items
+_ITEM_CACHE = {}
+
+
 def build_item(kind):
+    """Item model (geometry cached per kind and instanced)."""
+    node = _ITEM_CACHE.get(kind)
+    if node is None:
+        node = _ITEM_CACHE[kind] = _build_item_node(kind)
+    root = NodePath("item_" + kind)
+    root.attachNewNode(node).setTwoSided(True)
+    return root
+
+
+def _build_item_node(kind):
     m = Mesh()
     if kind == "medkit":
         m.box((0, 0, 0.09), (0.34, 0.22, 0.18), (232, 232, 232))
@@ -341,9 +374,7 @@ def build_item(kind):
         m.box((0, 0.201, 0.30), (0.40, 0.01, 0.12), (20, 22, 26))
         for i in range(4):
             m.box((-0.12 + i * 0.08, 0.205, 0.34), (0.04, 0.01, 0.04), (70, 120, 220))
-    root = NodePath("item_" + kind)
-    m.np("item", root)
-    return root
+    return m.build("item")
 
 
 def build_grenade(kind):

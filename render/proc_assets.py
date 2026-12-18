@@ -212,6 +212,89 @@ def t_stairs(up):
     return a
 
 
+def t_stone():
+    a = _base((118, 112, 102), 7)
+    y = 0
+    while y < 64:
+        h = int(_rng.integers(9, 17))
+        x = int(_rng.integers(0, 10)) - 10
+        while x < 64:
+            w = int(_rng.integers(12, 26))
+            _tint(a, y, min(64, y + h), max(0, x), min(64, x + w), .78, 1.18)
+            a[y:min(64, y + h), max(0, x):max(0, x) + 1] = (60, 56, 50)
+            x += w
+        a[y, :] = (60, 56, 50)
+        y += h
+    return a
+
+
+def t_adobe():
+    a = _base((178, 148, 106), 9)
+    for _ in range(9):
+        x, y = _rng.integers(0, 52, 2)
+        _tint(a, y, y + 12, x, x + 12, .88, 1.08)
+    for _ in range(3):                                   # cracks
+        x = int(_rng.integers(6, 58))
+        for yy in range(int(_rng.integers(0, 30)), 64, 1):
+            x = max(0, min(63, x + int(_rng.integers(-1, 2))))
+            a[yy, x] *= .6
+            if yy > 40:
+                break
+    return a
+
+
+def t_plank():
+    a = _base((112, 80, 50), 5)
+    for x in range(0, 64, 10):
+        _tint(a, 0, 64, x, x + 10, .8, 1.12)
+        a[:, x] = (46, 32, 22)
+    for y in (6, 30, 54):
+        for x in range(4, 64, 10):
+            a[y:y + 2, x:x + 2] = (40, 40, 44)
+    return a
+
+
+def t_sandbag():
+    a = _base((150, 134, 96), 6)
+    for k, y in enumerate(range(0, 64, 16)):
+        off = 0 if k % 2 == 0 else 14
+        for x in range(off - 28, 64, 28):
+            x0, x1 = max(0, x), min(64, x + 28)
+            if x1 > x0:
+                _tint(a, y, y + 16, x0, x1, .82, 1.12)
+                a[y + 15, x0:x1] = (70, 60, 42)
+                a[y:y + 16, x0:x0 + 1] = (70, 60, 42)
+    return a
+
+
+def t_rock():
+    a = _base((78, 72, 66), 10)
+    for _ in range(14):
+        x, y = _rng.integers(0, 52, 2)
+        _tint(a, y, y + 14, x, x + 14, .65, 1.25)
+    return a
+
+
+def t_tin():
+    a = _base((132, 138, 142), 4)
+    for x in range(0, 64, 8):
+        a[:, x:x + 4] *= 1.14
+        a[:, x + 4:x + 8] *= .84
+    for _ in range(5):                                   # rust streaks
+        x = int(_rng.integers(0, 60))
+        a[int(_rng.integers(0, 20)):, x:x + 2] *= np.array([1.05, .78, .6], np.float32)
+    return a
+
+
+def t_pillar():
+    a = _base((120, 120, 116), 5)
+    a[:, :5] *= .72
+    a[:, -5:] *= .72
+    a[:, 5:8] *= 1.1
+    a[:6, :] *= .8
+    return a
+
+
 def build_textures():
     T = {
         "brick": t_brick(), "concrete": t_concrete(), "drywall": t_drywall(), "tilewall": t_tilewall(),
@@ -219,6 +302,8 @@ def build_textures():
         "void_day": t_void(False), "crate": t_crate(), "table": t_table(), "cabinet": t_cabinet(),
         "bed": t_bed(), "counter": t_counter(), "sofa": t_sofa(), "desk": t_desk(), "barrel": t_barrel(),
         "locker": t_locker(), "shelf": t_shelf(), "stairs_up": t_stairs(True), "stairs_down": t_stairs(False),
+        "stone": t_stone(), "adobe": t_adobe(), "plank": t_plank(), "sandbag": t_sandbag(), "rock": t_rock(),
+        "tin": t_tin(), "pillar": t_pillar(),
     }
     return T
 
@@ -273,6 +358,37 @@ def _floor_arrays():
             a = _base((62, 66, 72), 4)
             a[::4, :] *= .6
             a[:, ::16] *= .5
+        elif name == "sand":
+            a = _base((198, 174, 122), 6)
+            for y in range(0, 64, 6):
+                a[y, :] *= .93
+            for _ in range(6):
+                x, y = _rng.integers(0, 52, 2)
+                _tint(a, y, y + 10, x, x + 12, .92, 1.06)
+        elif name == "cobble":
+            a = _base((108, 102, 96), 6)
+            for y in range(0, 64, 16):
+                for x in range((y // 16 % 2) * 8, 64, 16):
+                    _tint(a, y, y + 16, x, x + 16, .8, 1.15)
+                    a[y, x:x + 16] = (60, 56, 52)
+                    a[y:y + 16, x] = (60, 56, 52)
+        elif name == "grass":
+            a = _base((58, 92, 46), 10)
+            for _ in range(60):
+                x, y = _rng.integers(0, 62, 2)
+                a[y:y + 3, x] = (86, 126, 60)
+        elif name == "planks":
+            a = _base((96, 70, 44), 4)
+            for y in range(0, 64, 10):
+                _tint(a, y, y + 10, 0, 64, .82, 1.1)
+                a[y, :] = (40, 28, 18)
+            for x in (12, 40):
+                a[:, x] *= .7
+        elif name == "snow":
+            a = _base((226, 230, 238), 4)
+            for _ in range(10):
+                x, y = _rng.integers(0, 56, 2)
+                _tint(a, y, y + 8, x, x + 8, .93, 1.0)
         else:
             a = _base((84, 68, 48), 14)
             for _ in range(8):
@@ -290,6 +406,23 @@ def _ceiling():
     return a
 
 
+def _ceiling_tin():
+    a = _base((96, 100, 104), 3)
+    for x in range(0, 64, 8):
+        a[:, x:x + 4] *= 1.18
+        a[:, x + 4:x + 8] *= .8
+    a[28:36, :] *= .7                                     # purlin
+    return a
+
+
+def _ceiling_rock():
+    a = _base((52, 48, 44), 8)
+    for _ in range(12):
+        x, y = _rng.integers(0, 52, 2)
+        _tint(a, y, y + 14, x, x + 14, .6, 1.3)
+    return a
+
+
 def _sky(night):
     if night:
         a = _base((8, 10, 24), 1.5)
@@ -303,6 +436,8 @@ def _sky(night):
 
 FLOOR_STACK = _floor_arrays()
 CEIL = _ceiling()
+CEIL_TIN = _ceiling_tin()
+CEIL_ROCK = _ceiling_rock()
 SKY = {True: _sky(True), False: _sky(False)}
 
 

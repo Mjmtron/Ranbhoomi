@@ -8,8 +8,9 @@ Validation enforces the project's historical-accuracy rules (see docs/HISTORICAL
 """
 import json
 import os
+import random
 
-from .level import ROOM_KINDS
+from .level import MapError, ROOM_KINDS, build_floor
 from .level import BRICK, CONCRETE, DRYWALL, METAL
 from .weapons import EQUIP_ORDER, ORDER
 
@@ -86,6 +87,12 @@ def validate(data):
                 errs.append("%s: radio entries must be [seconds, text]" % where)
         lvl = m.get("level", {})
         for i, f in enumerate(lvl.get("floors", [])):
+            if "plan" in f or "rects" in f:               # blueprint map: building it validates everything
+                try:
+                    build_floor(dict(f), random.Random(0))
+                except (MapError, KeyError, ValueError) as exc:
+                    errs.append("%s floor %d: %s" % (where, i, exc))
+                continue
             for side in ("top", "bottom"):
                 for room in f.get(side, []):
                     if len(room) != 3 or room[1] not in ROOM_KINDS:
@@ -117,9 +124,10 @@ def mission_spec(m):
     floors = []
     for f in lvl["floors"]:
         f = dict(f)
-        f["outer"] = WALLS[f.get("outer", "BRICK")]
-        f["top"] = [tuple(r) for r in f.get("top", [])]
-        f["bottom"] = [tuple(r) for r in f.get("bottom", [])]
+        if "plan" not in f and "rects" not in f:      # generated-strip layout (legacy)
+            f["outer"] = WALLS[f.get("outer", "BRICK")]
+            f["top"] = [tuple(r) for r in f.get("top", [])]
+            f["bottom"] = [tuple(r) for r in f.get("bottom", [])]
         floors.append(f)
     cfg = dict(m.get("cfg", {}))
     cfg["radio"] = m.get("radio", [])

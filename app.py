@@ -1,4 +1,5 @@
 """RANBHOOMI application: Panda3D window, input, game states, menus and HUD overlay."""
+import gc
 import math
 import os
 import random
@@ -9,9 +10,10 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")      # pygame is only used for
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import pygame                                          # noqa: E402
 
-from panda3d.core import (CardMaker, KeyboardButton, ModifierButtons, MouseButton, Texture, TransparencyAttrib,       # noqa: E402
+from panda3d.core import (CardMaker, KeyboardButton, ModifierButtons, MouseButton, Point2, Texture, TransparencyAttrib,       # noqa: E402
                           WindowProperties, loadPrcFileData)
 
+from core.perf import PerfMonitor  # noqa: E402
 from sim.campaign import STATUS_LABEL, CampaignError, load_campaign  # noqa: E402
 from sim.settings import (DIFF_ORDER, DIFFICULTY, QUALITY, SAVE_DIR, VERSION, Progress, Settings)  # noqa: E402
 
@@ -87,6 +89,7 @@ class RanbhoomiApp:
         self.show_map = False
         self.end_menu = None
         self.running = True
+        self.perf = PerfMonitor()
         self.down = set()
         self.forced = set()              # lets tests inject held keys
         self.handles = self._button_handles()
@@ -112,6 +115,9 @@ class RanbhoomiApp:
         self.base.win.setCloseRequestEvent("quit-game")
         self.base.accept("quit-game", self.quit)
         self.last_dt = 0.016
+        gc.collect()
+        gc.freeze()                              # long-lived startup objects are never rescanned
+        gc.set_threshold(20000, 20, 50)          # far fewer collection pauses during play
 
     # ------------------------------------------------------------------ setup
     def apply_quality(self):
@@ -128,6 +134,7 @@ class RanbhoomiApp:
         self.ui_tex.setMagfilter(Texture.FT_linear)
         cm = CardMaker("ui")
         cm.setFrame(-1, 1, -1, 1)
+        cm.setUvRange(Point2(0, 1), Point2(1, 0))       # pygame rows run top-down: flip here, not on the CPU
         self.ui_card = self.base.render2d.attachNewNode(cm.generate())
         self.ui_card.setTexture(self.ui_tex)
         self.ui_card.setTransparency(TransparencyAttrib.M_alpha)
@@ -316,6 +323,7 @@ class RanbhoomiApp:
         self.cfg.save()
         self.audio.stop_all()
         self.world = self.World(mission, self.cfg, self.audio, self.cfg.difficulty, stealth=self.stealth)
+        self.renderer.prebuild(self.world)
         self.play_t0 = self.t
         self.audio.start_ambient()
         self.state = "play"
@@ -445,6 +453,7 @@ class RanbhoomiApp:
         from direct.task import Task
         if not self.running:
             return Task.done
+        self.perf.frame()
         dt = min(0.05, max(0.0005, self.base.clock.getDt()))
         self.last_dt = dt
         self.t += dt
@@ -463,10 +472,13 @@ class RanbhoomiApp:
             else:
                 self.frame_menu(events, dt)
             if self.cfg.show_fps:
-                fps = self.base.clock.getAverageFrameRate()
-                self.hud.text(self.ui, "%d FPS" % fps, self.hud.f_s, (self.W - 8, 6), (120, 255, 150), "tr")
-            data = pygame.image.tobytes(self.ui, "RGBA", True)
-            self.ui_tex.setRamImageAs(data, "RGBA")
+                for i, ln in enumerate(self.perf.report_lines()):
+                    self.hud.text(self.ui, ln, self.hud.f_s, (self.W - 8, 6 + i * 15), (120, 255, 150), "tr")
+            self.perf.begin("upload")
+            # pygame's SRCALPHA surface is BGRA in memory, which is also Panda's native RGBA layout:
+            # uploading the raw buffer avoids a ~8 ms per-frame colour conversion.
+            self.ui_tex.setRamImage(self.ui.get_buffer().raw)
+            self.perf.end("upload")
         except Exception:
             os.makedirs(SAVE_DIR, exist_ok=True)
             with open(os.path.join(SAVE_DIR, "crash.log"), "w") as fh:
@@ -499,9 +511,16 @@ class RanbhoomiApp:
                     self.show_map = not self.show_map
         from sim.player import Controls
         ctl = self.build_controls(events, dt)
+        pf = self.perf
+        pf.begin("sim")
         w.update(dt, ctl if not self.show_map else Controls())
+        pf.end("sim")
+        pf.begin("scene")
         self.renderer.update(w, dt, self.t)
+        pf.end("scene")
+        pf.begin("hud")
         self.hud.draw(self.ui, w, dt, show_obj_full=("tab" in self.down))
+        pf.end("hud")
         if self.show_map:
             self.hud.draw_map(self.ui, w)
         if self.hist_mode:

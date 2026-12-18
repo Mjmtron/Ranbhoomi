@@ -2,7 +2,7 @@
 import numpy as np
 from panda3d.core import SamplerState, Texture
 
-from render.proc_assets import CEIL, FLOOR_STACK, build_textures
+from render.proc_assets import CEIL, CEIL_ROCK, CEIL_TIN, FLOOR_STACK, build_textures
 from sim.level import FLOOR_NAMES
 
 
@@ -64,6 +64,8 @@ class TextureLibrary:
         for i, name in enumerate(FLOOR_NAMES):
             self.tex["floor:" + name] = _make(FLOOR_STACK[i], None, "floor_" + name, smooth=False)
         self.tex["ceiling"] = _make(CEIL, None, "ceiling", smooth=False)
+        self.tex["ceiling_tin"] = _make(CEIL_TIN, None, "ceiling_tin", smooth=False)
+        self.tex["ceiling_rock"] = _make(CEIL_ROCK, None, "ceiling_rock", smooth=False)
         self.tex["ceiling_plain"] = _make(_plaster_ceiling(), None, "ceiling_plain", smooth=False)
         white = np.full((4, 4, 3), 255, np.uint8)
         self.white = _make(white, None, "white")
